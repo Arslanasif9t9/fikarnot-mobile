@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
+import { BrandMark } from '@/components/BrandMark';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { IconTile } from '@/components/ui/IconTile';
@@ -43,9 +44,11 @@ export default function HomeScreen() {
 
   return (
     <Screen>
-      {/* Block 1 — header */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* Block 1 — header: brand lockup, then greeting + city */}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <View style={{ flexShrink: 1 }}>
+          <BrandMark size={30} />
+          <View style={{ height: space.md }} />
           <AppText variant="title" accessibilityRole="header">
             {t('home.greeting')}
             {user?.name ? `${isUrdu ? '،' : ','} ${user.name}` : ''}

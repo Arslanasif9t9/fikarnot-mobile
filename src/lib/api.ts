@@ -1,29 +1,22 @@
-import Constants from 'expo-constants';
-import { Platform } from 'react-native';
-
 import { useAuth } from '@/stores/auth';
 
 /**
- * API base resolution:
- * - EXPO_PUBLIC_API_URL wins when set (required for `expo start --tunnel`,
- *   where hostUri is an exp.direct hostname that can't reach the laptop).
- * - In dev, derive the laptop's LAN IP from the Metro hostUri so a physical
- *   phone on the same Wi-Fi reaches the local Next.js server on :3000.
- *   Android emulators see the host machine as 10.0.2.2, not localhost.
- * - Otherwise: production.
+ * The deployed backend. Note this is NOT `fikarnot.vercel.app` — that hostname
+ * sits behind Vercel Deployment Protection and answers every request with a
+ * 302 to the Vercel SSO login, which a phone cannot satisfy. This alias tracks
+ * the same production deployment and is publicly reachable.
+ */
+export const PRODUCTION_API_URL = 'https://fikarnot-six.vercel.app';
+
+/**
+ * The app always talks to the deployed backend — in Expo Go too, so a tester's
+ * phone needs nothing but the QR code (no laptop, no LAN, no dev server).
+ * Set EXPO_PUBLIC_API_URL to point a build at a local server instead.
  */
 function resolveBaseUrl(): string {
   const explicit = process.env.EXPO_PUBLIC_API_URL;
   if (explicit) return explicit.replace(/\/$/, '');
-  if (__DEV__) {
-    const hostUri = Constants.expoConfig?.hostUri;
-    let host = hostUri?.split(':')[0];
-    if (host === 'localhost' || host === '127.0.0.1') {
-      if (Platform.OS === 'android') host = '10.0.2.2';
-    }
-    if (host && !host.endsWith('.exp.direct')) return `http://${host}:3000`;
-  }
-  return 'https://fikarnot.vercel.app';
+  return PRODUCTION_API_URL;
 }
 
 export const API_BASE = resolveBaseUrl();
