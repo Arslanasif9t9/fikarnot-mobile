@@ -29,6 +29,8 @@ export async function verifyCode(input: {
   code: string;
   name?: string;
   phone?: string;
+  /** Signup step only — the new account's password. */
+  password?: string;
   language?: 'ur' | 'en';
 }): Promise<VerifyResponse> {
   const res = await api<VerifyResponse>('/auth/verify', {
@@ -46,6 +48,69 @@ export async function verifyCode(input: {
     });
   }
   return res;
+}
+
+export type SessionResponse = {
+  ok: true;
+  token: string;
+  user: AuthUser & { preferredLanguage: string; roleKeys: string[] };
+};
+
+/** Stores a token+user pair returned by any of the sign-in endpoints. */
+async function adoptSession(res: SessionResponse) {
+  await useAuth.getState().setSession(res.token, {
+    id: res.user.id,
+    name: res.user.name,
+    email: res.user.email,
+    phone: res.user.phone,
+    role: res.user.roleKeys?.[0] ?? 'customer',
+  });
+  return res;
+}
+
+/** The everyday sign-in: email + password, no code. */
+export async function loginWithPassword(email: string, password: string) {
+  return adoptSession(
+    await api<SessionResponse>('/auth/login', {
+      method: 'POST',
+      body: { email, password },
+      anonymous: true,
+    }),
+  );
+}
+
+/** Starts "forgot password" — the server always reports ok, so the screen
+ *  moves on to the code step whether or not the address is registered. */
+export function requestPasswordReset(email: string) {
+  return api<{ ok: true; devCode?: string }>('/auth/forgot', {
+    method: 'POST',
+    body: { email },
+    anonymous: true,
+  });
+}
+
+/** Finishes "forgot password" and signs in with the new password. */
+export async function resetPassword(input: {
+  email: string;
+  code: string;
+  password: string;
+}) {
+  return adoptSession(
+    await api<SessionResponse>('/auth/reset', {
+      method: 'POST',
+      body: input,
+      anonymous: true,
+    }),
+  );
+}
+
+/** Changes the password of the signed-in user (Settings). `currentPassword`
+ *  may be empty for an account that has never set one. */
+export function changePassword(currentPassword: string, newPassword: string) {
+  return api<{ ok: true }>('/auth/password', {
+    method: 'POST',
+    body: { currentPassword, newPassword },
+  });
 }
 
 export type MeResponse = {

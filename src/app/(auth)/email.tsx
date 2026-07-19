@@ -1,49 +1,61 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { I18nManager, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { BrandMark } from '@/components/BrandMark';
+import { AuthShell } from '@/components/auth/AuthShell';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Screen } from '@/components/ui/Screen';
 import { ApiError } from '@/lib/api';
-import { requestCode } from '@/services/auth';
+import { loginWithPassword } from '@/services/auth';
 import { space } from '@/theme/tokens';
-import { useTheme } from '@/theme/useTheme';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function EmailScreen() {
+/**
+ * The everyday sign-in: email + password.
+ *
+ * Codes now appear in exactly two places — creating an account and recovering
+ * a forgotten password — so the common path is one screen with no waiting on
+ * an inbox.
+ */
+export default function LoginScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const router = useRouter();
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {
     const trimmed = email.trim().toLowerCase();
     if (!EMAIL_RE.test(trimmed)) {
-      setError(t('auth.errors.invalidEmail'));
+      setEmailError(t('auth.errors.invalidEmail'));
+      return;
+    }
+    if (!password) {
+      setError(t('auth.errors.invalidCredentials'));
       return;
     }
     setError(null);
     setLoading(true);
     try {
-      const res = await requestCode(trimmed);
-      router.push({
-        pathname: '/(auth)/code',
-        params: {
-          email: trimmed,
-          isNewUser: res.isNewUser ? '1' : '0',
-          devCode: res.devCode ?? '',
-        },
-      });
+      await loginWithPassword(trimmed, password);
+      router.dismissAll();
+      router.replace('/(tabs)');
     } catch (e) {
       const key = e instanceof ApiError ? e.code : 'errorGeneric';
+      // An account created before passwords existed has none yet. The reset
+      // flow IS "choose a password", so send them straight into it.
+      if (key === 'noPassword') {
+        router.push({
+          pathname: '/(auth)/forgot',
+          params: { email: trimmed, reason: 'noPassword' },
+        });
+        return;
+      }
       setError(t(`auth.errors.${key}`, t('auth.errors.errorGeneric')));
     } finally {
       setLoading(false);
@@ -51,59 +63,85 @@ export default function EmailScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen scroll={false}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          onPress={() => router.back()}
-          hitSlop={8}
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 22,
-            backgroundColor: colors.surface,
-            borderWidth: 1,
-            borderColor: colors.border,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {/* glyphs never auto-mirror — mirrored manually */}
-          <Ionicons name={I18nManager.isRTL ? "arrow-forward" : "arrow-back"} size={22} color={colors.textPrimary} />
-        </Pressable>
+    <AuthShell
+      title={t('auth.loginTitle')}
+      hint={t('auth.loginHint')}
+      footer={
+        <>
+          <Button label={t('auth.loginAction')} onPress={() => void submit()} loading={loading} />
+          <View style={{ height: space.lg }} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/(auth)/signup-email')}
+            hitSlop={8}
+            style={{ minHeight: 44, justifyContent: 'center' }}
+          >
+            <AppText variant="body" align="center">
+              {t('auth.noAccount')}{' '}
+              <AppText variant="body" tone="brand" weight="bold">
+                {t('auth.createAccount')}
+              </AppText>
+            </AppText>
+          </Pressable>
+        </>
+      }
+    >
+      <Input
+        ltr
+        label={t('auth.emailPlaceholder')}
+        value={email}
+        onChangeText={(v) => {
+          setEmail(v);
+          if (emailError) setEmailError(null);
+          if (error) setError(null);
+        }}
+        placeholder="name@example.com"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        error={emailError ?? undefined}
+      />
+      <View style={{ height: space.lg }} />
+      <Input
+        ltr
+        label={t('auth.passwordPlaceholder')}
+        value={password}
+        onChangeText={(v) => {
+          setPassword(v);
+          if (error) setError(null);
+        }}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="current-password"
+        onSubmitEditing={() => void submit()}
+        returnKeyType="go"
+      />
 
-        <View style={{ height: space.section }} />
-        <BrandMark size={40} />
-        <View style={{ height: space.xl }} />
-        <AppText variant="title" accessibilityRole="header">{t('auth.emailTitle')}</AppText>
-        <View style={{ height: space.sm }} />
-        <AppText variant="body" tone="secondary">
-          {t('auth.emailHint')}
+      <View style={{ height: space.sm }} />
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          router.push({
+            pathname: '/(auth)/forgot',
+            params: { email: email.trim().toLowerCase() },
+          })
+        }
+        hitSlop={8}
+        style={{ minHeight: 44, justifyContent: 'center' }}
+      >
+        <AppText variant="caption" tone="brand" weight="bold">
+          {t('auth.forgotPassword')}
         </AppText>
+      </Pressable>
 
-        <View style={{ height: space.xl }} />
-        <Input
-          ltr
-          value={email}
-          onChangeText={(v) => {
-            setEmail(v);
-            if (error) setError(null);
-          }}
-          placeholder={t('auth.emailPlaceholder')}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          autoFocus
-          error={error ?? undefined}
-          onSubmitEditing={submit}
-          returnKeyType="go"
-        />
-
-        <View style={{ flex: 1 }} />
-        <Button label={t('common.continue')} onPress={submit} loading={loading} />
-        <View style={{ height: space.xl }} />
-      </Screen>
-    </KeyboardAvoidingView>
+      {error ? (
+        <>
+          <View style={{ height: space.sm }} />
+          <AppText variant="caption" tone="danger">
+            {error}
+          </AppText>
+        </>
+      ) : null}
+    </AuthShell>
   );
 }
