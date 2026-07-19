@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { BrandMark } from '@/components/BrandMark';
 import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { IconTile } from '@/components/ui/IconTile';
 import { Screen } from '@/components/ui/Screen';
@@ -166,16 +167,21 @@ export default function HomeScreen() {
                 borderWidth: 1,
                 borderColor: colors.border,
                 alignItems: 'center',
+                justifyContent: 'flex-start',
                 paddingVertical: space.lg,
+                paddingHorizontal: space.sm,
                 gap: space.sm,
               })}
             >
               <IconTile icon={categoryIcon(cat) as never} tintIndex={i} size={48} />
+              {/* Two lines: English category names ("Repair & Technical")
+                  do not fit one line in a 31%-wide tile. */}
               <AppText
                 variant="caption"
                 weight="semiBold"
-                style={{ fontSize: 14 }}
-                numberOfLines={1}
+                align="center"
+                style={{ fontSize: 13 }}
+                numberOfLines={2}
               >
                 {isUrdu ? cat.nameUr : cat.nameEn}
               </AppText>
@@ -183,6 +189,12 @@ export default function HomeScreen() {
           ))}
         </View>
       )}
+
+      {/* Block 4 — the one primary action on this screen. A tile opens the
+          wizard pre-filled with its category; this opens it unfiltered, for
+          anyone who does not see their job in the grid. */}
+      <View style={{ height: space.section }} />
+      <Button label={t('newOrder.title')} onPress={() => router.push('/new-order')} />
     </Screen>
   );
 }
