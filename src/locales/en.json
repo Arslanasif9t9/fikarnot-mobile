@@ -29,7 +29,9 @@
     "whatDoYouNeed": "What do you need done today?",
     "activeOrder": "Active order",
     "categories": "Services",
-    "popular": "Popular services"
+    "popular": "Popular services",
+    "again": "Order again",
+    "againAction": "Repeat"
   },
   "orders": {
     "title": "My Orders",
@@ -90,7 +92,11 @@
     "prescriptionRequired": "This service requires a photo (prescription)",
     "goodsValueLabel": "Estimated goods value (Rs)",
     "urgencyLabel": "How urgent?",
-    "urgency": { "standard": "Standard", "express": "Express", "emergency": "Emergency" },
+    "urgency": {
+      "standard": "Standard",
+      "express": "Express",
+      "emergency": "Emergency"
+    },
     "noAddress": "No saved address — add one first",
     "addAddress": "Add new address",
     "feeEstimate": "Fee estimate",
@@ -178,7 +184,67 @@
       "phoneInUse": "This number is already in use",
       "invalidName": "Name must be at least 2 characters",
       "network": "No internet — check your connection",
-      "errorGeneric": "Something went wrong — try again"
-    }
+      "errorGeneric": "Something went wrong — try again",
+      "invalidCredentials": "Wrong email or password",
+      "noPassword": "This account has no password yet",
+      "passwordTooShort": "Password must be at least 8 characters",
+      "passwordTooLong": "Password is too long",
+      "passwordMismatch": "Passwords do not match",
+      "weakPassword": "Password must be at least 8 characters"
+    },
+    "loginTitle": "Welcome back",
+    "loginHint": "Sign in with your email and password",
+    "loginAction": "Log in",
+    "passwordPlaceholder": "Password",
+    "newPasswordPlaceholder": "New password",
+    "confirmPasswordPlaceholder": "Confirm password",
+    "passwordRule": "At least {{count}} characters",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "No account yet?",
+    "createAccount": "Create account",
+    "signupEmailTitle": "Create your account",
+    "signupEmailHint": "We will email you a 6-digit code to confirm it is you",
+    "signupEmailNote": "You only need a code this once — after that you sign in with your password.",
+    "forgotTitle": "Forgot your password?",
+    "forgotHint": "We will email you a 6-digit code to reset it",
+    "forgotNote": "If an account exists for this address, the code is on its way.",
+    "setPasswordTitle": "Set your password",
+    "setPasswordHint": "This account has no password yet — we will email you a code to set one",
+    "sendCode": "Send code",
+    "resetTitle": "Choose a new password",
+    "resetHint": "You will be signed in once it is saved",
+    "resetAction": "Save and sign in"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Language, password, privacy",
+    "appSection": "App",
+    "legalSection": "About & policies",
+    "developerSection": "Built by",
+    "serviceHours": "We work {{start}} to {{end}}, every day",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "currentPasswordHint": "Leave blank if you have never set a password.",
+    "savePassword": "Save password",
+    "passwordChanged": "Password changed",
+    "wrongCurrentPassword": "Current password is wrong",
+    "portfolio": "Portfolio",
+    "website": "Website",
+    "contact": "Contact",
+    "version": "Version {{version}}"
+  },
+  "content": {
+    "missingTitle": "Page not available",
+    "missingBody": "This page has not been published yet. Please check again later.",
+    "updatedAt": "Last updated {{date}}"
+  },
+  "share": {
+    "order": "Share status",
+    "invite": "Invite a friend",
+    "orderMessage": "My FikarNot order {{orderNo}} — {{service}} — is {{status}}.",
+    "inviteMessage": "I use FikarNot in Narowal for repairs, shopping and errands — they tell you the price before starting. Try it: {{url}}",
+    "inviteSubtitle": "Send FikarNot to someone in Narowal"
   }
 }

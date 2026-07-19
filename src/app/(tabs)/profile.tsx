@@ -101,6 +101,12 @@ export default function ProfileScreen() {
           title={t('profile.addresses')}
           leading={<IconTile icon="location" tintIndex={0} />}
           onPress={() => (user ? router.push('/addresses') : router.push('/(auth)/email'))}
+        />
+        <ListItem
+          title={t('settings.title')}
+          subtitle={t('settings.subtitle')}
+          leading={<IconTile icon="settings" tintIndex={2} />}
+          onPress={() => router.push('/settings')}
           divider={false}
         />
       </Card>

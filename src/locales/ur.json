@@ -29,7 +29,9 @@
     "whatDoYouNeed": "آج کیا کام کروانا ہے؟",
     "activeOrder": "جاری آرڈر",
     "categories": "خدمات",
-    "popular": "مقبول خدمات"
+    "popular": "مقبول خدمات",
+    "again": "دوبارہ آرڈر",
+    "againAction": "دوبارہ"
   },
   "orders": {
     "title": "میرے آرڈرز",
@@ -90,7 +92,11 @@
     "prescriptionRequired": "اس خدمت کے لیے تصویر (نسخہ) لازمی ہے",
     "goodsValueLabel": "سامان کی اندازاً قیمت (روپے)",
     "urgencyLabel": "کتنی جلدی چاہیے؟",
-    "urgency": { "standard": "عام", "express": "جلدی", "emergency": "ہنگامی" },
+    "urgency": {
+      "standard": "عام",
+      "express": "جلدی",
+      "emergency": "ہنگامی"
+    },
     "noAddress": "کوئی پتہ محفوظ نہیں — پہلے پتہ شامل کریں",
     "addAddress": "نیا پتہ شامل کریں",
     "feeEstimate": "فیس کا تخمینہ",
@@ -178,7 +184,67 @@
       "phoneInUse": "یہ نمبر پہلے سے استعمال میں ہے",
       "invalidName": "کم از کم 2 حروف کا نام لکھیں",
       "network": "انٹرنیٹ دستیاب نہیں — کنکشن چیک کریں",
-      "errorGeneric": "کچھ غلط ہو گیا — دوبارہ کوشش کریں"
-    }
+      "errorGeneric": "کچھ غلط ہو گیا — دوبارہ کوشش کریں",
+      "invalidCredentials": "ای میل یا پاس ورڈ غلط ہے",
+      "noPassword": "اس اکاؤنٹ کا ابھی پاس ورڈ نہیں ہے",
+      "passwordTooShort": "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے",
+      "passwordTooLong": "پاس ورڈ بہت لمبا ہے",
+      "passwordMismatch": "دونوں پاس ورڈ ایک جیسے نہیں",
+      "weakPassword": "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے"
+    },
+    "loginTitle": "خوش آمدید",
+    "loginHint": "اپنا ای میل اور پاس ورڈ درج کریں",
+    "loginAction": "لاگ اِن کریں",
+    "passwordPlaceholder": "پاس ورڈ",
+    "newPasswordPlaceholder": "نیا پاس ورڈ",
+    "confirmPasswordPlaceholder": "پاس ورڈ دوبارہ لکھیں",
+    "passwordRule": "کم از کم {{count}} حروف",
+    "showPassword": "پاس ورڈ دکھائیں",
+    "hidePassword": "پاس ورڈ چھپائیں",
+    "forgotPassword": "پاس ورڈ بھول گئے؟",
+    "noAccount": "اکاؤنٹ نہیں ہے؟",
+    "createAccount": "اکاؤنٹ بنائیں",
+    "signupEmailTitle": "اپنا اکاؤنٹ بنائیں",
+    "signupEmailHint": "تصدیق کے لیے ہم آپ کو 6 ہندسوں کا کوڈ ای میل کریں گے",
+    "signupEmailNote": "کوڈ صرف اِسی ایک بار چاہیے — اس کے بعد آپ پاس ورڈ سے لاگ اِن کریں گے۔",
+    "forgotTitle": "پاس ورڈ بھول گئے؟",
+    "forgotHint": "دوبارہ سیٹ کرنے کے لیے ہم آپ کو 6 ہندسوں کا کوڈ ای میل کریں گے",
+    "forgotNote": "اگر اس پتے پر اکاؤنٹ موجود ہے تو کوڈ بھیج دیا گیا ہے۔",
+    "setPasswordTitle": "اپنا پاس ورڈ بنائیں",
+    "setPasswordHint": "اس اکاؤنٹ کا ابھی پاس ورڈ نہیں — بنانے کے لیے ہم کوڈ ای میل کریں گے",
+    "sendCode": "کوڈ بھیجیں",
+    "resetTitle": "نیا پاس ورڈ منتخب کریں",
+    "resetHint": "محفوظ ہوتے ہی آپ لاگ اِن ہو جائیں گے",
+    "resetAction": "محفوظ کر کے لاگ اِن کریں"
+  },
+  "settings": {
+    "title": "ترتیبات",
+    "subtitle": "زبان، پاس ورڈ، پرائیویسی",
+    "appSection": "ایپ",
+    "legalSection": "تعارف اور پالیسیاں",
+    "developerSection": "بنانے والے",
+    "serviceHours": "ہم روزانہ {{start}} سے {{end}} تک کام کرتے ہیں",
+    "changePassword": "پاس ورڈ تبدیل کریں",
+    "currentPassword": "موجودہ پاس ورڈ",
+    "currentPasswordHint": "اگر آپ نے کبھی پاس ورڈ نہیں بنایا تو خالی چھوڑ دیں۔",
+    "savePassword": "پاس ورڈ محفوظ کریں",
+    "passwordChanged": "پاس ورڈ تبدیل ہو گیا",
+    "wrongCurrentPassword": "موجودہ پاس ورڈ غلط ہے",
+    "portfolio": "پورٹ فولیو",
+    "website": "ویب سائٹ",
+    "contact": "رابطہ",
+    "version": "ورژن {{version}}"
+  },
+  "content": {
+    "missingTitle": "صفحہ دستیاب نہیں",
+    "missingBody": "یہ صفحہ ابھی شائع نہیں ہوا۔ براہِ کرم کچھ دیر بعد دیکھیں۔",
+    "updatedAt": "آخری تبدیلی {{date}}"
+  },
+  "share": {
+    "order": "اسٹیٹس شیئر کریں",
+    "invite": "دوست کو بتائیں",
+    "orderMessage": "میرا فکر ناٹ آرڈر {{orderNo}} — {{service}} — {{status}} ہے۔",
+    "inviteMessage": "میں نارووال میں مرمت، خریداری اور کام کاج کے لیے فکر ناٹ استعمال کرتا ہوں — کام شروع کرنے سے پہلے قیمت بتا دیتے ہیں۔ آپ بھی آزمائیں: {{url}}",
+    "inviteSubtitle": "نارووال میں کسی کو فکر ناٹ بھیجیں"
   }
 }
