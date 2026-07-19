@@ -37,7 +37,18 @@ export type ContentBlock = {
   updatedAt: string;
 };
 
-export type ContentResponse = { ok: true; blocks: ContentBlock[] };
+export type Banner = {
+  id: number;
+  titleEn: string;
+  titleUr: string;
+  bodyEn: string | null;
+  bodyUr: string | null;
+  imageUrl: string | null;
+  /** In-app route or an external URL; null means the banner is not tappable. */
+  link: string | null;
+};
+
+export type ContentResponse = { ok: true; blocks: ContentBlock[]; banners: Banner[] };
 
 export function useContent() {
   return useQuery({

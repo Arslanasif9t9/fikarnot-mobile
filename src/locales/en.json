@@ -29,7 +29,9 @@
     "whatDoYouNeed": "What do you need done today?",
     "activeOrder": "Active order",
     "categories": "Services",
-    "popular": "Popular services"
+    "popular": "Popular services",
+    "again": "Order again",
+    "againAction": "Repeat"
   },
   "orders": {
     "title": "My Orders",
@@ -237,5 +239,12 @@
     "missingTitle": "Page not available",
     "missingBody": "This page has not been published yet. Please check again later.",
     "updatedAt": "Last updated {{date}}"
+  },
+  "share": {
+    "order": "Share status",
+    "invite": "Invite a friend",
+    "orderMessage": "My FikarNot order {{orderNo}} — {{service}} — is {{status}}.",
+    "inviteMessage": "I use FikarNot in Narowal for repairs, shopping and errands — they tell you the price before starting. Try it: {{url}}",
+    "inviteSubtitle": "Send FikarNot to someone in Narowal"
   }
 }

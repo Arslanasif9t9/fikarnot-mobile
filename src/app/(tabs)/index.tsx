@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { BrandMark } from '@/components/BrandMark';
+import { PromoStrip } from '@/components/PromoStrip';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -11,6 +12,7 @@ import { IconTile } from '@/components/ui/IconTile';
 import { Screen } from '@/components/ui/Screen';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusChip, chipKindForStatus } from '@/components/ui/StatusChip';
+import { useContent } from '@/services/appInfo';
 import { categoryIcon, useCatalog } from '@/services/catalog';
 import { useNotifications } from '@/services/notifications';
 import { useOrders } from '@/services/orders';
@@ -37,11 +39,15 @@ export default function HomeScreen() {
   const catalog = useCatalog();
   const orders = useOrders();
   const notifications = useNotifications();
+  const content = useContent();
   const isUrdu = i18n.language === 'ur';
 
   const categories = catalog.data?.categories ?? [];
   const activeOrder = orders.data?.orders.find((o) => ACTIVE_STATUSES.has(o.status));
   const unread = (notifications.data?.notifications ?? []).some((n) => !n.readAt);
+  const banners = content.data?.banners ?? [];
+  // Orders arrive newest-first, so the first completed one is the latest.
+  const lastCompleted = orders.data?.orders.find((o) => o.status === 'completed');
 
   return (
     <Screen>
@@ -190,7 +196,51 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {/* Block 4 — the one primary action on this screen. A tile opens the
+      {/* Block 4 — promos the owner publishes from the admin panel. Renders
+          nothing when there are none, so the screen never grows an empty
+          shelf. */}
+      {banners.length ? (
+        <>
+          <View style={{ height: space.section }} />
+          <PromoStrip banners={banners} />
+        </>
+      ) : null}
+
+      {/* Block 5 — one-tap repeat of the last finished job. Most errands here
+          recur (same gas cylinder, same medicine run), and re-ordering was
+          otherwise a four-step walk through the wizard. */}
+      {lastCompleted ? (
+        <>
+          <View style={{ height: space.section }} />
+          <AppText variant="subtitle" accessibilityRole="header">
+            {t('home.again')}
+          </AppText>
+          <View style={{ height: space.md }} />
+          <Card
+            onPress={() =>
+              router.push({
+                pathname: '/new-order',
+                params: {
+                  categoryId: String(lastCompleted.service.categoryId),
+                  serviceId: String(lastCompleted.service.id),
+                },
+              })
+            }
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <IconTile icon="repeat" tintIndex={lastCompleted.service.categoryId} />
+              <AppText variant="body" weight="semiBold" style={{ flex: 1 }} numberOfLines={1}>
+                {isUrdu ? lastCompleted.service.nameUr : lastCompleted.service.nameEn}
+              </AppText>
+              <AppText variant="caption" tone="brand" weight="bold">
+                {t('home.againAction')}
+              </AppText>
+            </View>
+          </Card>
+        </>
+      ) : null}
+
+      {/* Block 6 — the one primary action on this screen. A tile opens the
           wizard pre-filled with its category; this opens it unfiltered, for
           anyone who does not see their job in the grid. */}
       <View style={{ height: space.section }} />

@@ -10,6 +10,7 @@ import { ListItem } from '@/components/ui/ListItem';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { applyLanguage, type AppLanguage } from '@/lib/i18n';
+import { shareText } from '@/lib/share';
 import { useAppInfo, useContent } from '@/services/appInfo';
 import { space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -94,6 +95,16 @@ export default function SettingsScreen() {
           title={t('profile.addresses')}
           leading={<IconTile icon="location" tintIndex={2} />}
           onPress={() => (user ? router.push('/addresses') : router.push('/(auth)/email'))}
+        />
+        <ListItem
+          title={t('share.invite')}
+          subtitle={t('share.inviteSubtitle')}
+          leading={<IconTile icon="share-social" tintIndex={1} />}
+          onPress={() =>
+            void shareText(
+              t('share.inviteMessage', { url: developer?.websiteUrl || 'https://fikarnot.vercel.app' }),
+            )
+          }
           divider={false}
         />
       </Card>

@@ -15,7 +15,15 @@ const ROUTES = [
   ['profile', 'profile'],
   ['new-order', 'new-order'],
   ['addresses', 'addresses'],
+  ['settings', 'settings'],
+  ['change-password', 'change-password'],
+  ['page/privacy', 'privacy'],
   ['(auth)/email', 'login'],
+  ['(auth)/signup-email', 'signup-email'],
+  ['(auth)/signup', 'signup'],
+  ['(auth)/forgot', 'forgot'],
+  ['(auth)/reset', 'reset'],
+  ['(auth)/code', 'code'],
 ];
 
 mkdirSync('scratchpad/shots', { recursive: true });
