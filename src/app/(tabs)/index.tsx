@@ -1,0 +1,185 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { Pressable, View } from 'react-native';
+
+import { AppText } from '@/components/ui/AppText';
+import { Card } from '@/components/ui/Card';
+import { IconTile } from '@/components/ui/IconTile';
+import { Screen } from '@/components/ui/Screen';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { StatusChip, chipKindForStatus } from '@/components/ui/StatusChip';
+import { categoryIcon, useCatalog } from '@/services/catalog';
+import { useNotifications } from '@/services/notifications';
+import { useOrders } from '@/services/orders';
+import { space, radius } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
+import { useAuth } from '@/stores/auth';
+
+const ACTIVE_STATUSES = new Set([
+  'submitted',
+  'confirmed',
+  'assigned',
+  'en_route',
+  'in_progress',
+  'awaiting_approval',
+  'on_hold',
+]);
+
+export default function HomeScreen() {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const router = useRouter();
+  const user = useAuth((s) => s.user);
+  const token = useAuth((s) => s.token);
+  const catalog = useCatalog();
+  const orders = useOrders();
+  const notifications = useNotifications();
+  const isUrdu = i18n.language === 'ur';
+
+  const categories = catalog.data?.categories ?? [];
+  const activeOrder = orders.data?.orders.find((o) => ACTIVE_STATUSES.has(o.status));
+  const unread = (notifications.data?.notifications ?? []).some((n) => !n.readAt);
+
+  return (
+    <Screen>
+      {/* Block 1 — header */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexShrink: 1 }}>
+          <AppText variant="title" accessibilityRole="header">
+            {t('home.greeting')}
+            {user?.name ? `${isUrdu ? '،' : ','} ${user.name}` : ''}
+          </AppText>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
+            <AppText variant="caption" tone="secondary">
+              {isUrdu ? 'نارووال' : 'Narowal'}
+            </AppText>
+          </View>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('tabs.notifications')}
+          onPress={() => router.push('/notifications')}
+          hitSlop={2} // 44px visual + 2px slop = the 48px spec floor
+          style={({ pressed }) => ({
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
+            borderWidth: 1,
+            borderColor: colors.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+          })}
+        >
+          <Ionicons name="notifications-outline" size={22} color={colors.textPrimary} />
+          {unread ? (
+            <View
+              style={{
+                position: 'absolute',
+                top: 9,
+                end: 10,
+                width: 8,
+                height: 8,
+                borderRadius: 4,
+                backgroundColor: colors.danger,
+              }}
+            />
+          ) : null}
+        </Pressable>
+      </View>
+
+      <View style={{ height: space.xl }} />
+
+      {/* Block 2 — hero slot: skeleton while orders load (avoids the trust-strip
+          → active-order flash), then active order OR trust strip. */}
+      {token && orders.isLoading ? (
+        <Skeleton height={96} />
+      ) : activeOrder ? (
+        <Card
+          variant="hero"
+          onPress={() => router.push({ pathname: '/order/[id]', params: { id: activeOrder.id } })}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <StatusChip
+              kind={chipKindForStatus(activeOrder.status)}
+              label={t(`orders.status.${activeOrder.status}`, activeOrder.status)}
+            />
+            <AppText variant="caption" tone="secondary" script="latin" tabular>
+              {activeOrder.orderNo}
+            </AppText>
+          </View>
+          <View style={{ height: space.md }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <IconTile icon="construct" tintIndex={activeOrder.service.categoryId} />
+            <AppText variant="subtitle" style={{ flex: 1 }} numberOfLines={1}>
+              {isUrdu ? activeOrder.service.nameUr : activeOrder.service.nameEn}
+            </AppText>
+          </View>
+        </Card>
+      ) : (
+        <Card variant="trust">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <Ionicons name="shield-checkmark" size={20} color={colors.accent} />
+            <AppText variant="body" style={{ flex: 1, fontSize: 14, lineHeight: isUrdu ? 26 : 20 }}>
+              {isUrdu ? 'پہلے قیمت، پھر کام — تخمینہ بالکل مفت' : 'Price first, then work — estimates are always free'}
+            </AppText>
+          </View>
+        </Card>
+      )}
+
+      <View style={{ height: space.section }} />
+
+      {/* Block 3 — services grid (live catalog) */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <AppText variant="subtitle" accessibilityRole="header">
+          {t('home.categories')}
+        </AppText>
+      </View>
+      <View style={{ height: space.md }} />
+      {catalog.isLoading ? (
+        <View style={{ flexDirection: 'row', gap: space.md }}>
+          <Skeleton height={110} width="31%" />
+          <Skeleton height={110} width="31%" />
+          <Skeleton height={110} width="31%" />
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+          {categories.map((cat, i) => (
+            <Pressable
+              key={cat.id}
+              accessibilityRole="button"
+              accessibilityLabel={isUrdu ? cat.nameUr : cat.nameEn}
+              onPress={() =>
+                router.push({ pathname: '/new-order', params: { categoryId: String(cat.id) } })
+              }
+              style={({ pressed }) => ({
+                width: '31%' as const,
+                flexGrow: 1,
+                maxWidth: '32%' as const,
+                backgroundColor: pressed ? colors.surfaceAlt : colors.surface,
+                borderRadius: radius.lg,
+                borderWidth: 1,
+                borderColor: colors.border,
+                alignItems: 'center',
+                paddingVertical: space.lg,
+                gap: space.sm,
+              })}
+            >
+              <IconTile icon={categoryIcon(cat) as never} tintIndex={i} size={48} />
+              <AppText
+                variant="caption"
+                weight="semiBold"
+                style={{ fontSize: 14 }}
+                numberOfLines={1}
+              >
+                {isUrdu ? cat.nameUr : cat.nameEn}
+              </AppText>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </Screen>
+  );
+}
