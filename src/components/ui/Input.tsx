@@ -55,7 +55,11 @@ export function Input({ label, error, ltr = false, multilineArea = false, style,
             textAlign: ltr ? 'left' : isUrdu ? 'right' : 'left',
             textAlignVertical: multilineArea ? 'top' : 'center',
             ...(isUrdu && !ltr ? { lineHeight: 28 } : {}),
-          },
+            // Web only: react-native-web renders a real <input>, so Chrome
+            // paints its own black focus ring on top of the 2px primary
+            // border we already draw. Native ignores this property.
+            outlineStyle: 'none',
+          } as never,
           style,
         ]}
       />

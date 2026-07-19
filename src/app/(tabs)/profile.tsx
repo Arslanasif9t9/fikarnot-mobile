@@ -12,7 +12,7 @@ import { Screen } from '@/components/ui/Screen';
 import { applyLanguage, type AppLanguage } from '@/lib/i18n';
 import { logout } from '@/services/auth';
 import { space } from '@/theme/tokens';
-import { useTheme } from '@/theme/useTheme';
+import { THEME_SWITCHING_ENABLED, useTheme } from '@/theme/useTheme';
 import { useAuth } from '@/stores/auth';
 import { useSettings, type ThemePref } from '@/stores/settings';
 
@@ -87,12 +87,16 @@ export default function ProfileScreen() {
           leading={<IconTile icon="language" tintIndex={4} />}
           onPress={switchLanguage}
         />
-        <ListItem
-          title={t('profile.theme')}
-          subtitle={themeLabel}
-          leading={<IconTile icon="contrast" tintIndex={2} />}
-          onPress={cycleTheme}
-        />
+        {/* Theme row is hidden until dark mode ships — see
+            THEME_SWITCHING_ENABLED in @/theme/useTheme. */}
+        {THEME_SWITCHING_ENABLED ? (
+          <ListItem
+            title={t('profile.theme')}
+            subtitle={themeLabel}
+            leading={<IconTile icon="contrast" tintIndex={2} />}
+            onPress={cycleTheme}
+          />
+        ) : null}
         <ListItem
           title={t('profile.addresses')}
           leading={<IconTile icon="location" tintIndex={0} />}

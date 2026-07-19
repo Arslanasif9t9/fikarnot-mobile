@@ -1,32 +1,44 @@
-# FikarNot Mobile — Design System: "Mitti (مٹی)"
+# FikarNot Mobile — Design System: "Sabz (سبز)"
 
-> Final spec, 2026-07-19. Produced by a 4-candidate judge-panel workflow (Mitti won unanimously, 46/50 from all 3 judges: visual designer, Pakistani UX researcher, accessibility engineer). The owner rejected the web design entirely — **nothing here may resemble it** (no royal blue #1C46C6, no gold #F0B429, no Plus Jakarta Sans, no Nastaliq UI text, no navy sidebar).
+> Current spec, 2026-07-20. Supersedes "Mitti", the terracotta-on-ivory system shipped in M1–M7: the owner asked for the real FikarNot brand, a white canvas, and light mode only. The structural half of Mitti — four blocks per screen, per-script type, pill buttons, r20 cards, hairline-plus-whisper elevation — is unchanged and still binding; only the palette and the branding moved.
+>
+> The web design remains rejected: **nothing here may resemble it** (no royal blue #1C46C6, no gold #F0B429, no Plus Jakarta Sans, no Nastaliq UI text, no navy sidebar).
 
 ## Philosophy
 
-Mitti means clay. The material warmth of a Punjabi bazaar — terracotta pots, sun-baked plaster, neem leaves — rendered with WhatsApp-grade restraint: one warm ivory canvas, white cards with hairline borders and a whisper of shadow, a single terracotta action color, and **never more than four content blocks per screen**. It should feel like a trustworthy neighborhood ustaad, not a corporation. Nastaliq is permitted in exactly one place: the فکر ناٹ logo wordmark.
+Sabz means green. The canvas is plain white — the same white the logo is drawn on — and exactly one action color carries the whole app: the green of the tick in the FikarNot mark. Everything else is restraint: hairline borders, a whisper of shadow, and **never more than four content blocks per screen**. The green says *done, settled, fikar not*; it is the only saturated color a user meets on a normal screen. Nastaliq is permitted in exactly one place: the فکر ناٹ logo wordmark.
 
 ## Palette
 
-| Token | Light | Dark |
-|---|---|---|
-| bg | `#FAF6F1` | `#201915` |
-| surface | `#FFFFFF` | `#2A211B` |
-| surfaceAlt | `#F3EAE0` | `#362B23` |
-| textPrimary | `#2E241C` | `#F5EDE4` |
-| textSecondary | `#6E5F52` | `#C3B5A6` |
-| primary | `#A84B2A` | `#E58B66` |
-| onPrimary | `#FFFFFF` | `#2B1209` |
-| primarySoft | `#F6E3D7` | `#45291C` |
-| accent (olive) | `#5F6F3A` | `#B5C077` |
-| success | `#2E6B44` | `#82C193` |
-| warning | `#8A5A00` | `#E5A94E` |
-| danger | `#B23B2E` | `#EF8A7C` |
-| border | `#E7DCCF` | `#3E332A` |
-| pressed primary | `#8F3F23` | `#D77A52` |
-| disabled bg / text | `#E9DFD4` / `#A99C8E` | `#362B23` / `#7E7267` |
+Only **light** ships today. The dark ramp is maintained in `theme/tokens.ts` so the switcher can be released later without a redesign, but `THEME_SWITCHING_ENABLED` is `false` and `app.json` pins `userInterfaceStyle: "light"`.
 
-All text pairs ≥ 4.5:1 (minimum in system 5.09:1) in both themes — verified by independent recomputation.
+| Token | Light | Dark (built, not shipped) |
+|---|---|---|
+| bg | `#FFFFFF` | `#0E1512` |
+| surface | `#FFFFFF` | `#16211C` |
+| surfaceAlt | `#F1F7F4` | `#1E2C25` |
+| textPrimary | `#12211A` | `#E8F1EC` |
+| textSecondary | `#5C6B63` | `#A3B3AA` |
+| primary | `#0E7A46` | `#4ECB86` |
+| onPrimary | `#FFFFFF` | `#06301C` |
+| primarySoft | `#E4F3EA` | `#153427` |
+| accent (logo gold) | `#C98A00` | `#E0B457` |
+| success | `#0E7A46` | `#4ECB86` |
+| warning | `#8A5A00` | `#E0B457` |
+| danger | `#C0392B` | `#F08A80` |
+| border | `#E3EBE7` | `#26332C` |
+| pressed primary | `#0A5F36` | `#3DB673` |
+| disabled bg / text | `#EDF1EF` / `#9AA8A1` | `#1E2C25` / `#6E7C74` |
+
+All text pairs ≥ 4.5:1. bg and surface are both pure white, so cards separate on the 1px border plus the Level-1 shadow — never on a fill.
+
+The accent gold is lifted from the logo's swoosh and is for marks only (trust strip icon, rating stars, badges). **Gold is never a surface, a button, or a text color on white.**
+
+## Branding
+
+The logo (`assets/branding/logo-fikarnot.png`, byte-identical to the web app's) is the single source for every icon: `npm run icons` derives the launcher icon, the Android adaptive layers, the splash image, the favicon and the small in-app mark. Never hand-edit anything in `assets/images/`.
+
+The artwork is white-backed, so the in-app `BrandMark` always renders it inside an explicit white chip with a hairline border. The wordmark stays Latin "FikarNot" in both languages — it is the registered name, not a translatable string.
 
 ## Typography
 

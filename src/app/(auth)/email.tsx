@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { I18nManager, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 
+import { BrandMark } from '@/components/BrandMark';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -73,6 +74,8 @@ export default function EmailScreen() {
         </Pressable>
 
         <View style={{ height: space.section }} />
+        <BrandMark size={40} />
+        <View style={{ height: space.xl }} />
         <AppText variant="title" accessibilityRole="header">{t('auth.emailTitle')}</AppText>
         <View style={{ height: space.sm }} />
         <AppText variant="body" tone="secondary">
