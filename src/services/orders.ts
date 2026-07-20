@@ -140,7 +140,11 @@ export async function createOrder(input: CreateOrderInput) {
     total?: number;
   };
   if (!res.ok || !data.ok) {
-    throw new ApiError(res.status, data.error ?? `http_${res.status}`);
+    // 413 comes from the platform, not from us: Vercel refuses a request body
+    // over ~4.5MB before the route runs, so the reply is an HTML page with no
+    // error code and the screen could only say "something went wrong".
+    const code = data.error ?? (res.status === 413 ? 'uploadTooLarge' : `http_${res.status}`);
+    throw new ApiError(res.status, code);
   }
   await queryClient.invalidateQueries({ queryKey: ['orders'] });
   return data as { ok: true; orderId: string; orderNo: string; total: number };

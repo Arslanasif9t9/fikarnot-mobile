@@ -119,7 +119,8 @@
       "noPricing": "Pricing unavailable — try again later",
       "prescriptionRequired": "This service requires a photo",
       "invalidPhoto": "Invalid photo (under 2MB, JPG/PNG)",
-      "invalidVoice": "Invalid voice note (under 5MB)"
+      "invalidVoice": "Invalid voice note (under 5MB)",
+      "uploadTooLarge": "Photos are too large to send. Remove one and try again."
     }
   },
   "addresses": {
