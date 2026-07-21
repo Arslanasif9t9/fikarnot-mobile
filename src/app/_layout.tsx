@@ -20,6 +20,7 @@ import { useEffect } from 'react';
 
 import { OfflineBanner } from '@/components/OfflineBanner';
 import i18n, { DEFAULT_LANGUAGE, initI18n, isRTL, syncNativeRTL } from '@/lib/i18n';
+import { addNotificationTapListener, registerForPush } from '@/lib/push';
 import { queryClient } from '@/lib/query';
 import { palette } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -111,6 +112,19 @@ function ThemedApp() {
   useEffect(() => {
     if (!onboarded) router.replace('/onboarding');
   }, [onboarded, router]);
+
+  // Register the phone for order-status pushes once signed in (no-op until the
+  // project has FCM credentials — see src/lib/push.ts).
+  useEffect(() => {
+    if (token) void registerForPush();
+  }, [token]);
+
+  // Tapping a push opens the order it refers to.
+  useEffect(() => {
+    return addNotificationTapListener((orderId) =>
+      router.push({ pathname: '/order/[id]', params: { id: orderId } }),
+    );
+  }, [router]);
 
   // Cold start with a stored token → load the profile. A dead token gets
   // logged out by the api client's 401 handling.

@@ -63,6 +63,12 @@
           "photosPermission": "FikarNot needs your photo library so you can attach pictures to an order.",
           "cameraPermission": "FikarNot needs the camera so you can photograph the job for an order."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0E7A46"
+        }
       ]
     ],
     "experiments": {
