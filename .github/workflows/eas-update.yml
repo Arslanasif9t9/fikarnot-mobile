@@ -1,0 +1,40 @@
+name: EAS Update (OTA)
+
+# Every push to master publishes an over-the-air JS update to the "preview"
+# channel, ON GITHUB'S SERVERS — so the Metro bundle never has to run on a
+# laptop (which is where `eas update` kept getting killed). The installed app
+# picks it up on next launch; no reinstall.
+
+on:
+  push:
+    branches: [master]
+
+# Don't stack updates — cancel an in-progress run when a newer push arrives.
+concurrency:
+  group: eas-update
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Publish OTA update
+        run: eas update --branch preview --message "${{ github.event.head_commit.message }}"
