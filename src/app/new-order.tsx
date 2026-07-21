@@ -1,12 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { Celebration } from '@/components/Celebration';
-import { VoiceRecorder } from '@/components/VoiceRecorder';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -16,7 +14,6 @@ import { ListItem } from '@/components/ui/ListItem';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Screen } from '@/components/ui/Screen';
 import { ApiError } from '@/lib/api';
-import { pickPhotos } from '@/lib/media';
 import { shareText } from '@/lib/share';
 import { useCatalog, type CatalogService } from '@/services/catalog';
 import { useAddresses } from '@/services/addresses';
@@ -41,8 +38,6 @@ export default function NewOrderScreen() {
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState<number | null>(null);
   const [description, setDescription] = useState('');
-  const [voiceUri, setVoiceUri] = useState<string | null>(null);
-  const [photoUris, setPhotoUris] = useState<string[]>([]);
   const [goodsValue, setGoodsValue] = useState('');
   const [offer, setOffer] = useState('');
   const [addressId, setAddressId] = useState<string | null>(null);
@@ -67,11 +62,8 @@ export default function NewOrderScreen() {
     }
   };
 
-  const prescriptionMissing = !!service?.requiresPrescription && photoUris.length === 0;
-
   const canContinue = () => {
     if (step === 0) return !!serviceId;
-    if (step === 1) return !prescriptionMissing;
     if (step === 2) return !!addressId;
     return true;
   };
@@ -90,11 +82,6 @@ export default function NewOrderScreen() {
     setStep((s) => s - 1);
   };
 
-  const addPhotos = async () => {
-    const picked = await pickPhotos(4 - photoUris.length);
-    if (picked.length) setPhotoUris((p) => [...p, ...picked].slice(0, 4));
-  };
-
   const place = async () => {
     if (!serviceId || !addressId) return;
     setSubmitting(true);
@@ -106,8 +93,6 @@ export default function NewOrderScreen() {
         goodsValue: goodsValue ? parseInt(goodsValue, 10) : undefined,
         offer: offer ? parseInt(offer, 10) : undefined,
         description: description.trim() || undefined,
-        voiceUri,
-        photoUris,
       });
       setPlaced({ orderId: res.orderId, orderNo: res.orderNo });
     } catch (e) {
@@ -225,69 +210,6 @@ export default function NewOrderScreen() {
               placeholder={t('newOrder.descriptionPlaceholder')}
               multilineArea
             />
-
-            <VoiceRecorder value={voiceUri} onChange={setVoiceUri} />
-
-            {/* photos */}
-            <View style={{ gap: space.sm }}>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                {photoUris.map((uri) => (
-                  <View key={uri}>
-                    <Image
-                      source={{ uri }}
-                      style={{ width: 72, height: 72, borderRadius: radius.md }}
-                      contentFit="cover"
-                    />
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => setPhotoUris((p) => p.filter((u) => u !== uri))}
-                      hitSlop={8}
-                      style={{
-                        position: 'absolute',
-                        top: -6,
-                        end: -6,
-                        width: 24,
-                        height: 24,
-                        borderRadius: 12,
-                        backgroundColor: colors.danger,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Ionicons name="close" size={16} color={colors.onDanger} />
-                    </Pressable>
-                  </View>
-                ))}
-                {photoUris.length < 4 ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('newOrder.addPhoto')}
-                    onPress={() => void addPhotos()}
-                    style={{
-                      width: 72,
-                      height: 72,
-                      borderRadius: radius.md,
-                      borderWidth: 1.5,
-                      borderColor: prescriptionMissing ? colors.danger : colors.border,
-                      borderStyle: 'dashed',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 2,
-                    }}
-                  >
-                    <Ionicons name="camera-outline" size={22} color={colors.textSecondary} />
-                    <AppText variant="micro" tone="secondary">
-                      {t('newOrder.addPhoto')}
-                    </AppText>
-                  </Pressable>
-                ) : null}
-              </View>
-              {prescriptionMissing ? (
-                <AppText variant="caption" tone="danger">
-                  {t('newOrder.prescriptionRequired')}
-                </AppText>
-              ) : null}
-            </View>
 
             {service?.hasGoodsValue ? (
               <Input
