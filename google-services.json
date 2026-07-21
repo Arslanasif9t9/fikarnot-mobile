@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "978252484054",
+    "project_id": "fikarnot-b7f36",
+    "storage_bucket": "fikarnot-b7f36.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:978252484054:android:d3e9f04a51853718e62877",
+        "android_client_info": {
+          "package_name": "com.fikarnot.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDIs1ZApp5yjaVIb9T-lmMR_FL8td4N3I0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
