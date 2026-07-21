@@ -15,10 +15,8 @@ import { Input } from '@/components/ui/Input';
 import { ListItem } from '@/components/ui/ListItem';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Screen } from '@/components/ui/Screen';
-import { Segmented } from '@/components/ui/Segmented';
 import { ApiError } from '@/lib/api';
 import { pickPhotos } from '@/lib/media';
-import { estimateFee } from '@/lib/pricing';
 import { shareText } from '@/lib/share';
 import { useCatalog, type CatalogService } from '@/services/catalog';
 import { useAddresses } from '@/services/addresses';
@@ -27,12 +25,7 @@ import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { useAuth } from '@/stores/auth';
 
-type Urgency = 'standard' | 'express' | 'emergency';
 const STEPS = 4;
-
-function money(n: number) {
-  return `Rs ${n.toLocaleString('en-PK')}`;
-}
 
 export default function NewOrderScreen() {
   const { t, i18n } = useTranslation();
@@ -47,15 +40,14 @@ export default function NewOrderScreen() {
 
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState<number | null>(null);
-  const [urgency, setUrgency] = useState<Urgency>('standard');
   const [description, setDescription] = useState('');
   const [voiceUri, setVoiceUri] = useState<string | null>(null);
   const [photoUris, setPhotoUris] = useState<string[]>([]);
   const [goodsValue, setGoodsValue] = useState('');
+  const [offer, setOffer] = useState('');
   const [addressId, setAddressId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [showWhy, setShowWhy] = useState(false);
   const [placed, setPlaced] = useState<{ orderId: string; orderNo: string } | null>(null);
 
   // react-compiler auto-memoizes these derivations — no manual useMemo needed.
@@ -74,23 +66,6 @@ export default function NewOrderScreen() {
       setAddressId((addresses.find((a) => a.isDefault) ?? addresses[0]).id);
     }
   };
-
-  const urgencyTiers = catalog?.config?.urgencyTiers ?? [
-    { key: 'standard', labelEn: 'Standard', labelUr: 'عام', multiplierPct: 100 },
-    { key: 'express', labelEn: 'Express', labelUr: 'جلدی', multiplierPct: 130 },
-    { key: 'emergency', labelEn: 'Emergency', labelUr: 'ہنگامی', multiplierPct: 160 },
-  ];
-
-  const fee =
-    catalog?.config && service
-      ? estimateFee(catalog.config, {
-          serviceId: service.id,
-          zoneId: address?.zoneId ?? null,
-          urgencyKey: urgency,
-          goodsValue: goodsValue ? parseInt(goodsValue, 10) : null,
-          serviceHasGoodsValue: service.hasGoodsValue,
-        })
-      : null;
 
   const prescriptionMissing = !!service?.requiresPrescription && photoUris.length === 0;
 
@@ -128,8 +103,8 @@ export default function NewOrderScreen() {
       const res = await createOrder({
         serviceId,
         addressId,
-        urgencyKey: urgency,
         goodsValue: goodsValue ? parseInt(goodsValue, 10) : undefined,
+        offer: offer ? parseInt(offer, 10) : undefined,
         description: description.trim() || undefined,
         voiceUri,
         photoUris,
@@ -159,7 +134,7 @@ export default function NewOrderScreen() {
             {t('newOrder.success')}
           </AppText>
           <AppText variant="body" tone="secondary" align="center" style={{ maxWidth: 320 }}>
-            {t('newOrder.befikar')}
+            {t('newOrder.waitingPrice')}
           </AppText>
           <AppText variant="caption" tone="secondary" align="center" script="latin">
             {placed.orderNo}
@@ -243,18 +218,6 @@ export default function NewOrderScreen() {
         {/* ---------- Step 1: details ---------- */}
         {step === 1 ? (
           <View style={{ gap: space.lg }}>
-            <View style={{ gap: space.sm }}>
-              <AppText variant="caption">{t('newOrder.urgencyLabel')}</AppText>
-              <Segmented<Urgency>
-                value={urgency}
-                onChange={setUrgency}
-                options={urgencyTiers.slice(0, 3).map((tier) => ({
-                  value: tier.key as Urgency,
-                  label: isUrdu ? tier.labelUr : tier.labelEn,
-                }))}
-              />
-            </View>
-
             <Input
               label={t('newOrder.descriptionLabel')}
               value={description}
@@ -407,7 +370,6 @@ export default function NewOrderScreen() {
             <Card>
               <ListItem
                 title={service ? (isUrdu ? service.nameUr : service.nameEn) : ''}
-                subtitle={t(`newOrder.urgency.${urgency}`)}
                 leading={<IconTile icon="construct" tintIndex={service?.categoryId ?? 0} />}
                 divider={false}
               />
@@ -421,66 +383,44 @@ export default function NewOrderScreen() {
               ) : null}
             </Card>
 
-            {fee ? (
-              <Card>
-                <AppText variant="subtitle">{t('newOrder.feeEstimate')}</AppText>
-                <View style={{ height: space.md }} />
-                <FeeRow label={t('newOrder.baseFee')} value={money(fee.baseFee)} />
-                {fee.zoneCharge > 0 ? <FeeRow label={t('newOrder.zoneCharge')} value={money(fee.zoneCharge)} /> : null}
-                {fee.urgencyMultiplierPct > 100 ? (
-                  // Incremental surcharge only — urgencySubtotal already contains
-                  // base+zone+effort, so subtract them or the lines won't sum.
-                  <FeeRow
-                    label={t('newOrder.urgencyCharge')}
-                    value={money(fee.urgencySubtotal - fee.baseFee - fee.zoneCharge - fee.effortCharge)}
-                  />
-                ) : null}
-                {fee.handlingFee > 0 ? <FeeRow label={t('newOrder.handlingFee')} value={money(fee.handlingFee)} /> : null}
-                <View style={{ height: 1, backgroundColor: colors.border, marginVertical: space.md }} />
-                <FeeRow label={t('orders.feeTotal')} value={money(fee.serviceFeeTotal)} bold />
-
-                {/* Price-first is the promise; make it tappable so the number
-                    never feels like a surprise. */}
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setShowWhy((v) => !v)}
-                  hitSlop={8}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: space.md }}
-                >
-                  <Ionicons name="help-circle-outline" size={16} color={colors.primary} />
-                  <AppText variant="caption" tone="brand" weight="bold">
-                    {t('newOrder.whyPrice')}
-                  </AppText>
-                  <Ionicons
-                    name={showWhy ? 'chevron-up' : 'chevron-down'}
-                    size={14}
-                    color={colors.primary}
-                  />
-                </Pressable>
-                {showWhy ? (
-                  <AppText variant="caption" tone="secondary" style={{ marginTop: space.sm }}>
-                    {t('newOrder.whyPriceBody')}
-                  </AppText>
-                ) : null}
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 6,
-                    marginTop: space.md,
-                    backgroundColor: colors.surfaceAlt,
-                    borderRadius: radius.md,
-                    paddingVertical: space.sm,
-                    paddingHorizontal: space.md,
-                  }}
-                >
-                  <Ionicons name="shield-checkmark" size={16} color={colors.accent} />
-                  <AppText variant="caption" tone="secondary" style={{ flex: 1 }}>
-                    {t('newOrder.estimateFree')}
-                  </AppText>
-                </View>
-              </Card>
-            ) : null}
+            {/* Optional offer — inDrive-style. The admin sees it and sends the
+                real price back for the customer to approve. */}
+            <Card>
+              <AppText variant="subtitle">{t('newOrder.offerTitle')}</AppText>
+              <View style={{ height: space.xs }} />
+              <AppText variant="caption" tone="secondary">
+                {t('newOrder.offerHelp')}
+              </AppText>
+              <View style={{ height: space.md }} />
+              <Input
+                ltr
+                label={t('newOrder.offerLabel')}
+                value={offer}
+                onChangeText={(v) => {
+                  const n = v.replace(/[^0-9]/g, '');
+                  setOffer(n && parseInt(n, 10) > 1_000_000 ? '1000000' : n);
+                }}
+                keyboardType="number-pad"
+                placeholder={t('newOrder.offerPlaceholder')}
+              />
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  marginTop: space.md,
+                  backgroundColor: colors.surfaceAlt,
+                  borderRadius: radius.md,
+                  paddingVertical: space.sm,
+                  paddingHorizontal: space.md,
+                }}
+              >
+                <Ionicons name="pricetag-outline" size={16} color={colors.accent} />
+                <AppText variant="caption" tone="secondary" style={{ flex: 1 }}>
+                  {t('newOrder.priceNote')}
+                </AppText>
+              </View>
+            </Card>
 
             {error ? (
               <AppText variant="caption" tone="danger">
@@ -520,18 +460,5 @@ export default function NewOrderScreen() {
         )}
       </View>
     </KeyboardAvoidingView>
-  );
-}
-
-function FeeRow({ label, value, bold = false }: { label: string; value: string; bold?: boolean }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 }}>
-      <AppText variant={bold ? 'subtitle' : 'body'} tone={bold ? 'primary' : 'secondary'}>
-        {label}
-      </AppText>
-      <AppText variant={bold ? 'subtitle' : 'body'} script="latin" tabular>
-        {value}
-      </AppText>
-    </View>
   );
 }

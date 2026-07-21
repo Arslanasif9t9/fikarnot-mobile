@@ -70,8 +70,10 @@ export function useOrderDetail(id: string | undefined) {
 export type CreateOrderInput = {
   serviceId: number;
   addressId: string;
-  urgencyKey: 'standard' | 'express' | 'emergency';
   goodsValue?: number;
+  /** What the customer offers to pay (Rs), if anything — the admin sets the
+   *  real price and the customer approves it. */
+  offer?: number;
   description?: string;
   /** Local file URI from expo-audio (native only). */
   voiceUri?: string | null;
@@ -200,8 +202,8 @@ export async function createOrder(input: CreateOrderInput) {
       body: JSON.stringify({
         serviceId: input.serviceId,
         addressId: input.addressId,
-        urgencyKey: input.urgencyKey,
         goodsValue: input.goodsValue,
+        customerOffer: input.offer,
         description: input.description,
         photoKeys,
         voiceKey,
