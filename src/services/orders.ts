@@ -105,29 +105,95 @@ async function appendFile(form: FormData, field: string, uri: string, mime: stri
   }
 }
 
-export async function createOrder(input: CreateOrderInput) {
+const IMAGE_MIME: Record<string, string> = {
+  png: 'image/png',
+  webp: 'image/webp',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+};
+
+/**
+ * Upload one file (a photo or the voice note) on its own request and return the
+ * server key. Ordering used to send every photo AND the voice note inside a
+ * single multipart request, which failed two ways on a real phone: Vercel
+ * rejects any body over ~4.5MB with a 413 before the server runs, and on weak
+ * Narowal mobile data a single multi-megabyte upload often dropped mid-flight
+ * — both surfaced only as "something went wrong". One small request per file
+ * clears the size limit and is far more likely to survive a shaky connection.
+ */
+async function uploadFile(
+  kind: 'photo' | 'voice',
+  uri: string,
+  mime: string,
+  fallbackExt: string,
+  token: string | null | undefined,
+): Promise<string> {
   const form = new FormData();
-  form.append('serviceId', String(input.serviceId));
-  form.append('addressId', input.addressId);
-  form.append('urgencyKey', input.urgencyKey);
-  if (input.goodsValue != null) form.append('goodsValue', String(input.goodsValue));
-  if (input.description) form.append('description', input.description);
-  if (input.voiceUri) {
-    const ext = input.voiceUri.split('.').pop()?.toLowerCase() ?? 'm4a';
-    await appendFile(form, 'voice', input.voiceUri, AUDIO_MIME[ext] ?? 'audio/m4a', 'm4a');
+  form.append('kind', kind);
+  await appendFile(form, 'file', uri, mime, fallbackExt);
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/mobile/uploads`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+    });
+  } catch {
+    throw new ApiError(0, 'network', 'Upload failed');
   }
+  if (res.status === 401) void useAuth.getState().logout();
+
+  const data = (await res.json().catch(() => ({}))) as {
+    ok?: boolean;
+    error?: string;
+    key?: string;
+  };
+  if (!res.ok || !data.ok || !data.key) {
+    const code = data.error ?? (res.status === 413 ? 'uploadTooLarge' : `http_${res.status}`);
+    throw new ApiError(res.status, code);
+  }
+  return data.key;
+}
+
+export async function createOrder(input: CreateOrderInput) {
+  const token = useAuth.getState().token;
+
+  // 1) Upload the media first — one small request each (see uploadFile).
+  const photoKeys: string[] = [];
   for (const uri of input.photoUris ?? []) {
     const ext = uri.split('.').pop()?.toLowerCase() ?? 'jpg';
-    const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
-    await appendFile(form, 'photos', uri, mime, 'jpg');
+    photoKeys.push(await uploadFile('photo', uri, IMAGE_MIME[ext] ?? 'image/jpeg', 'jpg', token));
+  }
+  let voiceKey: string | null = null;
+  if (input.voiceUri) {
+    const ext = input.voiceUri.split('.').pop()?.toLowerCase() ?? 'm4a';
+    voiceKey = await uploadFile('voice', input.voiceUri, AUDIO_MIME[ext] ?? 'audio/m4a', 'm4a', token);
   }
 
-  const token = useAuth.getState().token;
-  const res = await fetch(`${API_BASE}/api/mobile/orders`, {
-    method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    body: form,
-  });
+  // 2) Create the order from the keys — a tiny JSON body that cannot trip the
+  //    413 limit no matter how many photos were attached.
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/mobile/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({
+        serviceId: input.serviceId,
+        addressId: input.addressId,
+        urgencyKey: input.urgencyKey,
+        goodsValue: input.goodsValue,
+        description: input.description,
+        photoKeys,
+        voiceKey,
+      }),
+    });
+  } catch {
+    throw new ApiError(0, 'network', 'Network request failed');
+  }
 
   // Mirror the api() client's 401 handling — a dead token must drop the session.
   if (res.status === 401) void useAuth.getState().logout();
@@ -140,10 +206,7 @@ export async function createOrder(input: CreateOrderInput) {
     total?: number;
   };
   if (!res.ok || !data.ok) {
-    // 413 comes from the platform, not from us: Vercel refuses a request body
-    // over ~4.5MB before the route runs, so the reply is an HTML page with no
-    // error code and the screen could only say "something went wrong".
-    const code = data.error ?? (res.status === 413 ? 'uploadTooLarge' : `http_${res.status}`);
+    const code = data.error ?? `http_${res.status}`;
     throw new ApiError(res.status, code);
   }
   await queryClient.invalidateQueries({ queryKey: ['orders'] });

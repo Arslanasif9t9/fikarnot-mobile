@@ -9,6 +9,13 @@
     "primaryColor": "#0E7A46",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FFFFFF",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/f2e0d37e-4d2d-4aa9-bbfc-b8302e5ba123",
+      "fallbackToCacheTimeout": 0
+    },
     "ios": {
       "bundleIdentifier": "com.fikarnot.app",
       "supportsTablet": false

@@ -120,7 +120,9 @@
       "prescriptionRequired": "This service requires a photo",
       "invalidPhoto": "Invalid photo (under 2MB, JPG/PNG)",
       "invalidVoice": "Invalid voice note (under 5MB)",
-      "uploadTooLarge": "Photos are too large to send. Remove one and try again."
+      "uploadTooLarge": "Photos are too large to send. Remove one and try again.",
+      "uploadFailed": "Could not upload your photo or voice note — please try again.",
+      "network": "No internet. Check your connection and try again."
     }
   },
   "addresses": {
