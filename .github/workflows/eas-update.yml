@@ -37,4 +37,6 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Publish OTA update
-        run: eas update --branch preview --message "${{ github.event.head_commit.message }}"
+        # Use just the commit subject (first line) as the update message — the
+        # full multi-line body reads messily in `eas update:list`.
+        run: eas update --branch preview --message "$(git log -1 --pretty=%s)"
