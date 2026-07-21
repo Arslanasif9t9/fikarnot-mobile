@@ -246,6 +246,7 @@
     "forgotPassword": "Forgot password?",
     "noAccount": "No account yet?",
     "createAccount": "Create account",
+    "alreadyExists": "This email already has an account — enter your password to log in. Forgot it? Tap ‘Forgot password’.",
     "signupEmailTitle": "Create your account",
     "signupEmailHint": "We will email you a 6-digit code to confirm it is you",
     "signupEmailNote": "You only need a code this once — after that you sign in with your password.",

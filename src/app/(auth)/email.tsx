@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ApiError } from '@/lib/api';
 import { loginWithPassword } from '@/services/auth';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -22,8 +23,13 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  */
 export default function LoginScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const router = useRouter();
-  const [email, setEmail] = useState('');
+  // Arriving from the signup screen with an address that already has an
+  // account: pre-fill it and explain why we sent them here.
+  const params = useLocalSearchParams<{ email?: string; notice?: string }>();
+  const [email, setEmail] = useState(params.email ?? '');
+  const [showExists, setShowExists] = useState(params.notice === 'exists');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -86,6 +92,24 @@ export default function LoginScreen() {
         </>
       }
     >
+      {showExists ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.sm,
+            backgroundColor: colors.primarySoft,
+            borderRadius: radius.md,
+            paddingVertical: space.md,
+            paddingHorizontal: space.lg,
+            marginBottom: space.lg,
+          }}
+        >
+          <AppText variant="caption" style={{ flex: 1, color: colors.onPrimarySoft }}>
+            {t('auth.alreadyExists')}
+          </AppText>
+        </View>
+      ) : null}
       <Input
         ltr
         label={t('auth.emailPlaceholder')}
@@ -94,6 +118,7 @@ export default function LoginScreen() {
           setEmail(v);
           if (emailError) setEmailError(null);
           if (error) setError(null);
+          if (showExists) setShowExists(false);
         }}
         placeholder="name@example.com"
         keyboardType="email-address"

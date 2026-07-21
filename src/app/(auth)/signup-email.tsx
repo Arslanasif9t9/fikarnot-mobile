@@ -31,9 +31,14 @@ export default function SignupEmailScreen() {
     setLoading(true);
     try {
       const res = await requestCode(trimmed);
-      // An address that already has an account should sign in, not sign up.
+      // An address that already has an account should sign in, not sign up —
+      // and the login screen tells them why (`notice: exists`) so the jump
+      // doesn't feel like a random redirect.
       if (!res.isNewUser) {
-        router.replace({ pathname: '/(auth)/email', params: { email: trimmed } });
+        router.replace({
+          pathname: '/(auth)/email',
+          params: { email: trimmed, notice: 'exists' },
+        });
         return;
       }
       router.push({
