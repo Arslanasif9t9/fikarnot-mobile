@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 
 import { API_BASE, ApiError, api } from '@/lib/api';
@@ -92,21 +93,6 @@ const AUDIO_MIME: Record<string, string> = {
   '3gp': 'audio/3gpp',
 };
 
-/**
- * Append a local file to a FormData part. Native RN accepts the {uri,name,type}
- * shape directly; the browser (Expo web preview + E2E) needs a real Blob, or
- * the part serializes to "[object Object]" and the server drops it.
- */
-async function appendFile(form: FormData, field: string, uri: string, mime: string, fallbackExt: string) {
-  const name = uri.split('/').pop() || `file.${fallbackExt}`;
-  if (Platform.OS === 'web') {
-    const blob = await fetch(uri).then((r) => r.blob());
-    form.append(field, new File([blob], name, { type: mime }));
-  } else {
-    form.append(field, { uri, name, type: mime } as unknown as Blob);
-  }
-}
-
 const IMAGE_MIME: Record<string, string> = {
   png: 'image/png',
   webp: 'image/webp',
@@ -114,17 +100,19 @@ const IMAGE_MIME: Record<string, string> = {
   jpeg: 'image/jpeg',
 };
 
-/**
- * Upload one file (a photo or the voice note) on its own request and return the
- * server key. Ordering used to send every photo AND the voice note inside a
- * single multipart request, which failed two ways on a real phone: Vercel
- * rejects any body over ~4.5MB with a 413 before the server runs, and on weak
- * Narowal mobile data a single multi-megabyte upload often dropped mid-flight
- * — both surfaced only as "something went wrong". One small request per file
- * clears the size limit and is far more likely to survive a shaky connection.
- */
 const UPLOAD_ATTEMPTS = 3;
 
+/**
+ * Upload one file (a photo or the voice note) and return its server key.
+ *
+ * On a real phone the old fetch()+FormData multipart upload silently failed:
+ * the request never even left the device (login and JSON POSTs worked, but the
+ * file upload threw, which surfaced as a bare "no internet"). Server logs
+ * confirmed the upload request never arrived. expo-file-system's native
+ * uploadAsync streams the file straight from disk through the platform's own
+ * HTTP stack, sidestepping React Native's flaky fetch+FormData path. Web keeps
+ * the fetch path (uploadAsync is native-only) for the dev preview.
+ */
 async function uploadFile(
   kind: 'photo' | 'voice',
   uri: string,
@@ -132,44 +120,58 @@ async function uploadFile(
   fallbackExt: string,
   token: string | null | undefined,
 ): Promise<string> {
-  // A fresh FormData per attempt: a RN FormData can't be safely re-sent once a
-  // fetch has started consuming it.
-  const attempt = async () => {
-    const form = new FormData();
-    form.append('kind', kind);
-    await appendFile(form, 'file', uri, mime, fallbackExt);
-    return fetch(`${API_BASE}/api/mobile/uploads`, {
-      method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      body: form,
-    });
-  };
+  const authHeaders: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+  let status = 0;
+  let body = '';
+  let ok = false;
 
-  // Uploads on weak Narowal mobile data drop mid-flight — that surfaced as a
-  // bare "no internet". Retry a couple of times with a short backoff first,
-  // which turns most of those transient drops into a success.
-  let res: Response | null = null;
   for (let i = 0; i < UPLOAD_ATTEMPTS; i++) {
     try {
-      res = await attempt();
+      if (Platform.OS === 'web') {
+        const form = new FormData();
+        form.append('kind', kind);
+        const blob = await fetch(uri).then((r) => r.blob());
+        form.append('file', new File([blob], uri.split('/').pop() || `file.${fallbackExt}`, { type: mime }));
+        const res = await fetch(`${API_BASE}/api/mobile/uploads`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: form,
+        });
+        status = res.status;
+        body = await res.text();
+      } else {
+        const res = await FileSystem.uploadAsync(`${API_BASE}/api/mobile/uploads`, uri, {
+          httpMethod: 'POST',
+          uploadType: FileSystem.FileSystemUploadType.MULTIPART,
+          fieldName: 'file',
+          mimeType: mime,
+          parameters: { kind },
+          headers: authHeaders,
+        });
+        status = res.status;
+        body = res.body;
+      }
+      ok = true;
       break;
     } catch {
+      // Transient drop on weak mobile data — back off and retry.
       if (i < UPLOAD_ATTEMPTS - 1) {
         await new Promise((r) => setTimeout(r, 900 * (i + 1)));
       }
     }
   }
-  if (!res) throw new ApiError(0, 'network', 'Upload failed');
-  if (res.status === 401) void useAuth.getState().logout();
+  if (!ok) throw new ApiError(0, 'network', 'Upload failed');
+  if (status === 401) void useAuth.getState().logout();
 
-  const data = (await res.json().catch(() => ({}))) as {
-    ok?: boolean;
-    error?: string;
-    key?: string;
-  };
-  if (!res.ok || !data.ok || !data.key) {
-    const code = data.error ?? (res.status === 413 ? 'uploadTooLarge' : `http_${res.status}`);
-    throw new ApiError(res.status, code);
+  let data: { ok?: boolean; error?: string; key?: string } = {};
+  try {
+    data = JSON.parse(body || '{}');
+  } catch {
+    /* non-JSON body (e.g. a platform 413 page) — handled by the status below */
+  }
+  if (status < 200 || status >= 300 || !data.ok || !data.key) {
+    const code = data.error ?? (status === 413 ? 'uploadTooLarge' : `http_${status}`);
+    throw new ApiError(status, code);
   }
   return data.key;
 }
