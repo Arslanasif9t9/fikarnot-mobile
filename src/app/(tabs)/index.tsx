@@ -8,6 +8,7 @@ import { PromoStrip } from '@/components/PromoStrip';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { FadeIn } from '@/components/ui/FadeIn';
 import { IconTile } from '@/components/ui/IconTile';
 import { Screen } from '@/components/ui/Screen';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -49,6 +50,13 @@ export default function HomeScreen() {
   // Orders arrive newest-first, so the first completed one is the latest.
   const lastCompleted = orders.data?.orders.find((o) => o.status === 'completed');
 
+  // Time-aware greeting + a tip that rotates by the day, so the home screen
+  // feels a little alive rather than static on every open.
+  const hour = new Date().getHours();
+  const greetKey = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 20 ? 'evening' : 'night';
+  const TIP_COUNT = 5;
+  const tip = t(`home.tips.${new Date().getDate() % TIP_COUNT}`);
+
   return (
     <Screen>
       {/* Block 1 — header: brand lockup, then greeting + city */}
@@ -57,7 +65,7 @@ export default function HomeScreen() {
           <BrandMark size={30} />
           <View style={{ height: space.md }} />
           <AppText variant="title" accessibilityRole="header">
-            {t('home.greeting')}
+            {t(`home.greet.${greetKey}`)}
             {user?.name ? `${isUrdu ? '،' : ','} ${user.name}` : ''}
           </AppText>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -138,6 +146,51 @@ export default function HomeScreen() {
           </View>
         </Card>
       )}
+
+      <View style={{ height: space.section }} />
+
+      {/* Block 2.5 — voice-first ordering. For customers who find forms hard,
+          this is the fastest way in: talk, and we understand. This is what sets
+          FikarNot apart from a form-heavy services app. */}
+      <FadeIn delay={60}>
+        <Card variant="hero" onPress={() => router.push('/new-order')}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <View
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 24,
+                backgroundColor: colors.primary,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name="mic" size={24} color={colors.onPrimary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="subtitle">{t('home.voiceTitle')}</AppText>
+              <AppText variant="caption" tone="secondary">
+                {t('home.voiceSubtitle')}
+              </AppText>
+            </View>
+            <Ionicons
+              name={isUrdu ? 'chevron-back' : 'chevron-forward'}
+              size={20}
+              color={colors.textSecondary}
+            />
+          </View>
+        </Card>
+      </FadeIn>
+
+      {/* Rotating tip — a small daily nudge so the screen has a pulse. */}
+      <View
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.md, paddingHorizontal: 4 }}
+      >
+        <Ionicons name="bulb-outline" size={14} color={colors.accent} />
+        <AppText variant="caption" tone="secondary" style={{ flex: 1 }}>
+          {tip}
+        </AppText>
+      </View>
 
       <View style={{ height: space.section }} />
 

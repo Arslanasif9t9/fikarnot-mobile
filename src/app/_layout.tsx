@@ -13,7 +13,7 @@ import {
 } from '@expo-google-fonts/noto-naskh-arabic';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack, ThemeProvider, DarkTheme, DefaultTheme } from 'expo-router';
+import { Stack, ThemeProvider, DarkTheme, DefaultTheme, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -101,8 +101,16 @@ export default function RootLayout() {
 
 function ThemedApp() {
   const { name, isDark } = useTheme();
+  const router = useRouter();
   const token = useAuth((s) => s.token);
   const user = useAuth((s) => s.user);
+  const onboarded = useSettings((s) => s.onboarded);
+
+  // First launch → show the welcome once. The root gate above only renders this
+  // after settings hydrate, so `onboarded` is already the persisted value.
+  useEffect(() => {
+    if (!onboarded) router.replace('/onboarding');
+  }, [onboarded, router]);
 
   // Cold start with a stored token → load the profile. A dead token gets
   // logged out by the api client's 401 handling.

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 
+import { Celebration } from '@/components/Celebration';
 import { VoiceRecorder } from '@/components/VoiceRecorder';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -18,6 +19,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { ApiError } from '@/lib/api';
 import { pickPhotos } from '@/lib/media';
 import { estimateFee } from '@/lib/pricing';
+import { shareText } from '@/lib/share';
 import { useCatalog, type CatalogService } from '@/services/catalog';
 import { useAddresses } from '@/services/addresses';
 import { createOrder } from '@/services/orders';
@@ -53,6 +55,7 @@ export default function NewOrderScreen() {
   const [addressId, setAddressId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showWhy, setShowWhy] = useState(false);
   const [placed, setPlaced] = useState<{ orderId: string; orderNo: string } | null>(null);
 
   // react-compiler auto-memoizes these derivations — no manual useMemo needed.
@@ -142,29 +145,34 @@ export default function NewOrderScreen() {
 
   // ---------- Success ----------
   if (placed) {
+    const shareMessage = t('newOrder.shareMessage', {
+      orderNo: placed.orderNo,
+      service: service ? (isUrdu ? service.nameUr : service.nameEn) : '',
+      url: 'https://fikarnot.vercel.app',
+    });
     return (
       <Screen scroll={false}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg }}>
-          <View
-            style={{
-              width: 88,
-              height: 88,
-              borderRadius: 44,
-              backgroundColor: colors.primarySoft,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Ionicons name="checkmark" size={44} color={colors.primary} />
-          </View>
+          {/* Celebration replays on mount — the "befikar" moment the app is named for. */}
+          <Celebration />
           <AppText variant="title" align="center">
             {t('newOrder.success')}
           </AppText>
-          <AppText variant="body" tone="secondary" align="center" style={{ maxWidth: 300 }}>
-            {t('newOrder.successBody', { orderNo: placed.orderNo })}
+          <AppText variant="body" tone="secondary" align="center" style={{ maxWidth: 320 }}>
+            {t('newOrder.befikar')}
+          </AppText>
+          <AppText variant="caption" tone="secondary" align="center" script="latin">
+            {placed.orderNo}
           </AppText>
         </View>
         <Button
+          icon={<Ionicons name="logo-whatsapp" size={20} color={colors.onPrimary} />}
+          label={t('newOrder.shareWhatsapp')}
+          onPress={() => void shareText(shareMessage)}
+        />
+        <View style={{ height: space.md }} />
+        <Button
+          variant="secondary"
           label={t('newOrder.viewOrder')}
           onPress={() => router.replace({ pathname: '/order/[id]', params: { id: placed.orderId } })}
         />
@@ -430,6 +438,47 @@ export default function NewOrderScreen() {
                 {fee.handlingFee > 0 ? <FeeRow label={t('newOrder.handlingFee')} value={money(fee.handlingFee)} /> : null}
                 <View style={{ height: 1, backgroundColor: colors.border, marginVertical: space.md }} />
                 <FeeRow label={t('orders.feeTotal')} value={money(fee.serviceFeeTotal)} bold />
+
+                {/* Price-first is the promise; make it tappable so the number
+                    never feels like a surprise. */}
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setShowWhy((v) => !v)}
+                  hitSlop={8}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: space.md }}
+                >
+                  <Ionicons name="help-circle-outline" size={16} color={colors.primary} />
+                  <AppText variant="caption" tone="brand" weight="bold">
+                    {t('newOrder.whyPrice')}
+                  </AppText>
+                  <Ionicons
+                    name={showWhy ? 'chevron-up' : 'chevron-down'}
+                    size={14}
+                    color={colors.primary}
+                  />
+                </Pressable>
+                {showWhy ? (
+                  <AppText variant="caption" tone="secondary" style={{ marginTop: space.sm }}>
+                    {t('newOrder.whyPriceBody')}
+                  </AppText>
+                ) : null}
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 6,
+                    marginTop: space.md,
+                    backgroundColor: colors.surfaceAlt,
+                    borderRadius: radius.md,
+                    paddingVertical: space.sm,
+                    paddingHorizontal: space.md,
+                  }}
+                >
+                  <Ionicons name="shield-checkmark" size={16} color={colors.accent} />
+                  <AppText variant="caption" tone="secondary" style={{ flex: 1 }}>
+                    {t('newOrder.estimateFree')}
+                  </AppText>
+                </View>
               </Card>
             ) : null}
 

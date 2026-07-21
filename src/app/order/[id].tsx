@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Linking, Platform, Pressable, View } from 'react-native';
 
 import { VoicePlayer } from '@/components/VoicePlayer';
+import { shareText } from '@/lib/share';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -88,6 +89,16 @@ function OrderBody({ order, isUrdu }: { order: OrderDetail; isUrdu: boolean }) {
     if (order.staff?.phone) void Linking.openURL(`tel:${order.staff.phone}`);
   };
 
+  const shareStatus = () => {
+    void shareText(
+      t('share.orderMessage', {
+        orderNo: order.orderNo,
+        service: isUrdu ? order.service.nameUr : order.service.nameEn,
+        status: t(`orders.status.${order.status}`, order.status),
+      }),
+    );
+  };
+
   const grandTotal =
     (order.pricing?.serviceFeeTotal ?? 0) + (order.pricing?.finalActualCost ?? 0);
 
@@ -123,6 +134,25 @@ function OrderBody({ order, isUrdu }: { order: OrderDetail; isUrdu: boolean }) {
           </>
         ) : null}
       </Card>
+
+      {/* Share status to family on WhatsApp — where people here keep in touch. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('orders.shareStatus')}
+        onPress={shareStatus}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          paddingVertical: space.sm,
+        }}
+      >
+        <Ionicons name="logo-whatsapp" size={18} color={colors.primary} />
+        <AppText variant="caption" tone="brand" weight="bold">
+          {t('orders.shareStatus')}
+        </AppText>
+      </Pressable>
 
       {/* quote approval */}
       {pendingApproval ? (
@@ -172,6 +202,12 @@ function OrderBody({ order, isUrdu }: { order: OrderDetail; isUrdu: boolean }) {
                 {t('orders.worker')}
               </AppText>
               <AppText variant="subtitle">{order.staff.name}</AppText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                <Ionicons name="shield-checkmark" size={13} color={colors.accent} />
+                <AppText variant="micro" tone="secondary">
+                  {t('orders.verifiedWorker')}
+                </AppText>
+              </View>
             </View>
             <Button size="small" fullWidth={false} label={t('orders.call')} onPress={callStaff} />
           </View>

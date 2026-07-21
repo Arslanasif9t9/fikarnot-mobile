@@ -23,8 +23,39 @@
     "notifications": "Alerts",
     "profile": "Profile"
   },
+  "onboarding": {
+    "skip": "Skip",
+    "start": "Get started",
+    "price": {
+      "title": "Price first, then work",
+      "body": "You see a clear estimate before anyone starts. No surprises, no haggling — the estimate is always free."
+    },
+    "voice": {
+      "title": "Just say it",
+      "body": "Can't type it out? Record a voice note or add a photo. We'll understand what you need."
+    },
+    "trust": {
+      "title": "A trusted person, at your door",
+      "body": "Every worker is vetted. Track your order live and call them any time — from request to done."
+    }
+  },
   "home": {
     "greeting": "Assalam-o-Alaikum",
+    "greet": {
+      "morning": "Good morning",
+      "afternoon": "Assalam-o-Alaikum",
+      "evening": "Good evening",
+      "night": "Good evening"
+    },
+    "voiceTitle": "Order by voice",
+    "voiceSubtitle": "Can't type it? Just say it — we'll understand",
+    "tips": {
+      "0": "Tip: add a photo so we bring the right part the first time.",
+      "1": "You approve the price before any work starts.",
+      "2": "In a hurry? Record a voice note instead of typing.",
+      "3": "Save your address once — your next order is two taps.",
+      "4": "Rate your worker so we keep sending the good ones."
+    },
     "tagline": "Your tasks, our worry",
     "whatDoYouNeed": "What do you need done today?",
     "activeOrder": "Active order",
@@ -47,6 +78,8 @@
     "voiceNote": "Voice note",
     "photos": "Photos",
     "worker": "Worker",
+    "verifiedWorker": "Verified FikarNot worker",
+    "shareStatus": "Share status on WhatsApp",
     "call": "Call",
     "feeTotal": "Service fee",
     "goodsCost": "Goods cost",
@@ -107,6 +140,12 @@
     "placeOrder": "Confirm order",
     "success": "Order placed!",
     "successBody": "Order {{orderNo}} — we will be in touch shortly",
+    "befikar": "Now sit back — we'll take it from here.",
+    "shareWhatsapp": "Tell someone on WhatsApp",
+    "shareMessage": "I just placed an order on FikarNot ({{orderNo}} — {{service}}). Get your home jobs done too — price first, no surprises: {{url}}",
+    "whyPrice": "Why this price?",
+    "whyPriceBody": "This is the service fee — pickup, effort and any urgency. Goods or parts (if any) are charged separately, and only after you approve them. No hidden charges.",
+    "estimateFree": "The estimate is always free. You only pay once you agree.",
     "viewOrder": "View order",
     "errors": {
       "notLoggedIn": "Log in first to place an order",

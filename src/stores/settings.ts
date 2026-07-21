@@ -37,9 +37,11 @@ export type ThemePref = 'system' | 'light' | 'dark';
 type SettingsState = {
   language: AppLanguage;
   themePref: ThemePref;
+  onboarded: boolean;
   hydrated: boolean;
   setLanguage: (lang: AppLanguage) => void;
   setThemePref: (pref: ThemePref) => void;
+  setOnboarded: () => void;
   setHydrated: () => void;
 };
 
@@ -48,15 +50,17 @@ export const useSettings = create<SettingsState>()(
     (set) => ({
       language: DEFAULT_LANGUAGE,
       themePref: 'system',
+      onboarded: false,
       hydrated: false,
       setLanguage: (language) => set({ language }),
       setThemePref: (themePref) => set({ themePref }),
+      setOnboarded: () => set({ onboarded: true }),
       setHydrated: () => set({ hydrated: true }),
     }),
     {
       name: 'fikarnot-settings',
       storage: createJSONStorage(() => safeStorage),
-      partialize: ({ language, themePref }) => ({ language, themePref }),
+      partialize: ({ language, themePref, onboarded }) => ({ language, themePref, onboarded }),
       // Fires on success AND on storage error — either way the app must not
       // sit on the splash screen forever; defaults are fine.
       onRehydrateStorage: (state) => () => {
