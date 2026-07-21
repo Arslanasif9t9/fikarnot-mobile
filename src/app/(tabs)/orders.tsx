@@ -49,7 +49,7 @@ export default function OrdersScreen() {
 
   const renderItem = ({ item }: { item: OrderListItem }) => (
     <ListItem
-      title={isUrdu ? item.service.nameUr : item.service.nameEn}
+      title={item.description || (isUrdu ? item.service.nameUr : item.service.nameEn)}
       subtitle={`${item.orderNo} · ${formatDate(item.createdAt, i18n.language)}`}
       leading={<IconTile icon="construct" tintIndex={item.service.categoryId} />}
       trailing={

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
@@ -8,91 +8,53 @@ import { Celebration } from '@/components/Celebration';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { IconTile } from '@/components/ui/IconTile';
 import { Input } from '@/components/ui/Input';
-import { ListItem } from '@/components/ui/ListItem';
-import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { ApiError } from '@/lib/api';
 import { shareText } from '@/lib/share';
-import { useCatalog, type CatalogService } from '@/services/catalog';
 import { useAddresses } from '@/services/addresses';
 import { createOrder } from '@/services/orders';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { useAuth } from '@/stores/auth';
 
-const STEPS = 4;
-
-export default function NewOrderScreen() {
-  const { t, i18n } = useTranslation();
+/**
+ * inDrive-style task request — one screen: say what you need, where, and
+ * optionally your price. No service list, no delivery tiers, no fixed fee. The
+ * operator sends a price you approve.
+ */
+export default function NewRequestScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const { categoryId } = useLocalSearchParams<{ categoryId?: string }>();
-  const isUrdu = i18n.language === 'ur';
   const token = useAuth((s) => s.token);
-
-  const { data: catalog } = useCatalog();
   const { data: addressData } = useAddresses();
 
-  const [step, setStep] = useState(0);
-  const [serviceId, setServiceId] = useState<number | null>(null);
   const [description, setDescription] = useState('');
-  const [goodsValue, setGoodsValue] = useState('');
   const [offer, setOffer] = useState('');
   const [addressId, setAddressId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [placed, setPlaced] = useState<{ orderId: string; orderNo: string } | null>(null);
 
-  // react-compiler auto-memoizes these derivations — no manual useMemo needed.
-  const categories = catalog?.categories ?? [];
-  const services: CatalogService[] = categoryId
-    ? (categories.find((c) => String(c.id) === categoryId)?.services ?? [])
-    : categories.flatMap((c) => c.services);
-
-  const service = services.find((s) => s.id === serviceId) ?? null;
   const addresses = addressData?.addresses ?? [];
-  const address = addresses.find((a) => a.id === addressId) ?? null;
+  // Default to the saved default address without an effect — the user can still
+  // tap another one.
+  const selectedAddressId =
+    addressId ?? (addresses.find((a) => a.isDefault) ?? addresses[0])?.id ?? null;
 
-  // Preselect default address when reaching the address step.
-  const ensureDefaultAddress = () => {
-    if (!addressId && addresses.length) {
-      setAddressId((addresses.find((a) => a.isDefault) ?? addresses[0]).id);
-    }
-  };
-
-  const canContinue = () => {
-    if (step === 0) return !!serviceId;
-    if (step === 2) return !!addressId;
-    return true;
-  };
-
-  const next = () => {
-    setError(null);
-    if (step === 1 && addresses.length && !addressId) ensureDefaultAddress();
-    setStep((s) => Math.min(STEPS - 1, s + 1));
-  };
-  const back = () => {
-    if (step === 0) {
-      router.back();
-      return;
-    }
-    setError(null);
-    setStep((s) => s - 1);
-  };
+  const canSend = !!description.trim() && !!selectedAddressId && !!token;
 
   const place = async () => {
-    if (!serviceId || !addressId) return;
+    if (!selectedAddressId || !description.trim()) return;
     setSubmitting(true);
     setError(null);
     try {
       const res = await createOrder({
-        serviceId,
-        addressId,
-        goodsValue: goodsValue ? parseInt(goodsValue, 10) : undefined,
+        addressId: selectedAddressId,
+        description: description.trim(),
         offer: offer ? parseInt(offer, 10) : undefined,
-        description: description.trim() || undefined,
       });
       setPlaced({ orderId: res.orderId, orderNo: res.orderNo });
     } catch (e) {
@@ -107,13 +69,12 @@ export default function NewOrderScreen() {
   if (placed) {
     const shareMessage = t('newOrder.shareMessage', {
       orderNo: placed.orderNo,
-      service: service ? (isUrdu ? service.nameUr : service.nameEn) : '',
+      service: description.trim(),
       url: 'https://fikarnot.vercel.app',
     });
     return (
       <Screen scroll={false}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg }}>
-          {/* Celebration replays on mount — the "befikar" moment the app is named for. */}
           <Celebration />
           <AppText variant="title" align="center">
             {t('newOrder.success')}
@@ -142,122 +103,56 @@ export default function NewOrderScreen() {
     );
   }
 
-  const stepTitle = [
-    t('newOrder.stepService'),
-    t('newOrder.stepDetails'),
-    t('newOrder.stepAddress'),
-    t('newOrder.stepConfirm'),
-  ][step];
+  // ---------- Not logged in ----------
+  if (!token) {
+    return (
+      <Screen>
+        <ScreenHeader title={t('newOrder.title')} onBack={() => router.back()} />
+        <View style={{ alignItems: 'center', gap: space.lg, paddingTop: 60 }}>
+          <AppText variant="body" tone="secondary" align="center">
+            {t('newOrder.errors.notLoggedIn')}
+          </AppText>
+          <Button fullWidth={false} label={t('profile.login')} onPress={() => router.push('/(auth)/email')} />
+        </View>
+      </Screen>
+    );
+  }
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen bottomInset={92}>
-        <ScreenHeader
-          title={stepTitle}
-          onBack={back}
-          trailing={
-            <AppText variant="caption" tone="secondary" script="latin" tabular>
-              {step + 1}/{STEPS}
-            </AppText>
-          }
-        />
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <Screen bottomInset={92}>
+          <ScreenHeader title={t('newOrder.title')} onBack={() => router.back()} />
 
-        {/* progress bar */}
-        <View style={{ flexDirection: 'row', gap: 6, marginBottom: space.lg }}>
-          {Array.from({ length: STEPS }, (_, i) => (
-            <View
-              key={i}
-              style={{
-                flex: 1,
-                height: 4,
-                borderRadius: 2,
-                backgroundColor: i <= step ? colors.primary : colors.border,
-              }}
+          {/* What do you need? */}
+          <AppText variant="subtitle">{t('newOrder.taskTitle')}</AppText>
+          <View style={{ height: space.sm }} />
+          <Input
+            value={description}
+            onChangeText={(v) => {
+              setDescription(v);
+              if (error) setError(null);
+            }}
+            placeholder={t('newOrder.taskPlaceholder')}
+            multilineArea
+            autoFocus
+          />
+
+          {/* Where? */}
+          <View style={{ height: space.section }} />
+          <AppText variant="subtitle">{t('newOrder.stepAddress')}</AppText>
+          <View style={{ height: space.sm }} />
+          {addresses.length === 0 ? (
+            <Button
+              variant="secondary"
+              icon={<Ionicons name="add" size={20} color={colors.primary} />}
+              label={t('newOrder.addAddress')}
+              onPress={() => router.push('/address-form')}
             />
-          ))}
-        </View>
-
-        {/* ---------- Step 0: service ---------- */}
-        {step === 0 ? (
-          <Card style={{ paddingVertical: 0 }}>
-            {services.map((s, i) => (
-              <ListItem
-                key={s.id}
-                title={isUrdu ? s.nameUr : s.nameEn}
-                leading={<IconTile icon="construct" tintIndex={s.categoryId} />}
-                trailing={
-                  serviceId === s.id ? (
-                    <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
-                  ) : undefined
-                }
-                divider={i < services.length - 1}
-                onPress={() => {
-                  setServiceId(s.id);
-                  setStep(1);
-                }}
-              />
-            ))}
-          </Card>
-        ) : null}
-
-        {/* ---------- Step 1: details ---------- */}
-        {step === 1 ? (
-          <View style={{ gap: space.lg }}>
-            <Input
-              label={t('newOrder.descriptionLabel')}
-              value={description}
-              onChangeText={setDescription}
-              placeholder={t('newOrder.descriptionPlaceholder')}
-              multilineArea
-            />
-
-            {service?.hasGoodsValue ? (
-              <Input
-                ltr
-                label={t('newOrder.goodsValueLabel')}
-                value={goodsValue}
-                // Clamp to the server's 1,000,000 cap so the preview + Place
-                // button never promise a value the server will reject.
-                onChangeText={(v) => {
-                  const n = v.replace(/[^0-9]/g, '');
-                  setGoodsValue(n && parseInt(n, 10) > 1_000_000 ? '1000000' : n);
-                }}
-                keyboardType="number-pad"
-                placeholder="0"
-              />
-            ) : null}
-          </View>
-        ) : null}
-
-        {/* ---------- Step 2: address ---------- */}
-        {step === 2 ? (
-          !token ? (
-            <View style={{ alignItems: 'center', gap: space.lg, paddingTop: 40 }}>
-              <AppText variant="body" tone="secondary" align="center">
-                {t('newOrder.errors.notLoggedIn')}
-              </AppText>
-              <Button
-                fullWidth={false}
-                label={t('profile.login')}
-                onPress={() => router.push('/(auth)/email')}
-              />
-            </View>
-          ) : addresses.length === 0 ? (
-            <View style={{ alignItems: 'center', gap: space.lg, paddingTop: 40 }}>
-              <AppText variant="body" tone="secondary" align="center">
-                {t('newOrder.noAddress')}
-              </AppText>
-              <Button
-                fullWidth={false}
-                icon={<Ionicons name="add" size={20} color={colors.onPrimary} />}
-                label={t('newOrder.addAddress')}
-                onPress={() => router.push('/address-form')}
-              />
-            </View>
           ) : (
             <View style={{ gap: space.md }}>
               {addresses.map((a) => {
-                const active = a.id === addressId;
+                const active = a.id === selectedAddressId;
                 return (
                   <Card key={a.id} variant={active ? 'hero' : 'default'} onPress={() => setAddressId(a.id)}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
@@ -283,103 +178,79 @@ export default function NewOrderScreen() {
                 onPress={() => router.push('/address-form')}
               />
             </View>
-          )
-        ) : null}
+          )}
 
-        {/* ---------- Step 3: confirm ---------- */}
-        {step === 3 ? (
-          <View style={{ gap: space.lg }}>
-            <Card>
-              <ListItem
-                title={service ? (isUrdu ? service.nameUr : service.nameEn) : ''}
-                leading={<IconTile icon="construct" tintIndex={service?.categoryId ?? 0} />}
-                divider={false}
-              />
-              {address ? (
-                <ListItem
-                  title={address.label}
-                  subtitle={address.fullAddress}
-                  leading={<IconTile icon="location" tintIndex={0} />}
-                  divider={false}
-                />
-              ) : null}
-            </Card>
+          {/* Your rate (optional) */}
+          <View style={{ height: space.section }} />
+          <AppText variant="subtitle">{t('newOrder.offerTitle')}</AppText>
+          <View style={{ height: space.xs }} />
+          <AppText variant="caption" tone="secondary">
+            {t('newOrder.offerHelp')}
+          </AppText>
+          <View style={{ height: space.md }} />
+          <Input
+            ltr
+            label={t('newOrder.offerLabel')}
+            value={offer}
+            onChangeText={(v) => {
+              const n = v.replace(/[^0-9]/g, '');
+              setOffer(n && parseInt(n, 10) > 1_000_000 ? '1000000' : n);
+            }}
+            keyboardType="number-pad"
+            placeholder={t('newOrder.offerPlaceholder')}
+          />
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              marginTop: space.md,
+              backgroundColor: colors.surfaceAlt,
+              borderRadius: radius.md,
+              paddingVertical: space.sm,
+              paddingHorizontal: space.md,
+            }}
+          >
+            <Ionicons name="pricetag-outline" size={16} color={colors.accent} />
+            <AppText variant="caption" tone="secondary" style={{ flex: 1 }}>
+              {t('newOrder.priceNote')}
+            </AppText>
+          </View>
 
-            {/* Optional offer — inDrive-style. The admin sees it and sends the
-                real price back for the customer to approve. */}
-            <Card>
-              <AppText variant="subtitle">{t('newOrder.offerTitle')}</AppText>
-              <View style={{ height: space.xs }} />
-              <AppText variant="caption" tone="secondary">
-                {t('newOrder.offerHelp')}
-              </AppText>
+          {error ? (
+            <>
               <View style={{ height: space.md }} />
-              <Input
-                ltr
-                label={t('newOrder.offerLabel')}
-                value={offer}
-                onChangeText={(v) => {
-                  const n = v.replace(/[^0-9]/g, '');
-                  setOffer(n && parseInt(n, 10) > 1_000_000 ? '1000000' : n);
-                }}
-                keyboardType="number-pad"
-                placeholder={t('newOrder.offerPlaceholder')}
-              />
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 6,
-                  marginTop: space.md,
-                  backgroundColor: colors.surfaceAlt,
-                  borderRadius: radius.md,
-                  paddingVertical: space.sm,
-                  paddingHorizontal: space.md,
-                }}
-              >
-                <Ionicons name="pricetag-outline" size={16} color={colors.accent} />
-                <AppText variant="caption" tone="secondary" style={{ flex: 1 }}>
-                  {t('newOrder.priceNote')}
-                </AppText>
-              </View>
-            </Card>
-
-            {error ? (
               <AppText variant="caption" tone="danger">
                 {error}
               </AppText>
-            ) : null}
-          </View>
-        ) : null}
+            </>
+          ) : null}
 
-        <View style={{ height: space.section }} />
-      </Screen>
+          <View style={{ height: space.section }} />
+        </Screen>
 
-      {/* Sticky CTA */}
-      <View
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          paddingHorizontal: space.gutter,
-          paddingTop: space.md,
-          paddingBottom: space.xl,
-          backgroundColor: colors.bg,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-        }}
-      >
-        {step < STEPS - 1 ? (
-          <Button label={t('common.continue')} onPress={next} disabled={!canContinue()} />
-        ) : (
+        {/* Sticky CTA */}
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            paddingHorizontal: space.gutter,
+            paddingTop: space.md,
+            paddingBottom: space.xl,
+            backgroundColor: colors.bg,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+          }}
+        >
           <Button
             label={t('newOrder.placeOrder')}
             onPress={() => void place()}
             loading={submitting}
-            disabled={!token || !addressId}
+            disabled={!canSend}
           />
-        )}
+        </View>
       </View>
     </KeyboardAvoidingView>
   );

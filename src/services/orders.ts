@@ -14,6 +14,7 @@ export type OrderListItem = {
   urgencyKey: string;
   needsApproval: boolean;
   createdAt: string;
+  description: string | null;
   service: { id: number; nameEn: string; nameUr: string; categoryId: number };
   serviceFeeTotal: number | null;
   finalActualCost: number | null;
@@ -69,17 +70,13 @@ export function useOrderDetail(id: string | undefined) {
 }
 
 export type CreateOrderInput = {
-  serviceId: number;
   addressId: string;
-  goodsValue?: number;
+  /** The free-text task ("AC theek karwana hai"). The server attaches a
+   *  generic service; no service is picked from a list. */
+  description: string;
   /** What the customer offers to pay (Rs), if anything — the admin sets the
    *  real price and the customer approves it. */
   offer?: number;
-  description?: string;
-  /** Local file URI from expo-audio (native only). */
-  voiceUri?: string | null;
-  /** Local image URIs from expo-image-picker. */
-  photoUris?: string[];
 };
 
 /** RN FormData file part — {uri, name, type} is the native contract. */
@@ -179,20 +176,8 @@ async function uploadFile(
 export async function createOrder(input: CreateOrderInput) {
   const token = useAuth.getState().token;
 
-  // 1) Upload the media first — one small request each (see uploadFile).
-  const photoKeys: string[] = [];
-  for (const uri of input.photoUris ?? []) {
-    const ext = uri.split('.').pop()?.toLowerCase() ?? 'jpg';
-    photoKeys.push(await uploadFile('photo', uri, IMAGE_MIME[ext] ?? 'image/jpeg', 'jpg', token));
-  }
-  let voiceKey: string | null = null;
-  if (input.voiceUri) {
-    const ext = input.voiceUri.split('.').pop()?.toLowerCase() ?? 'm4a';
-    voiceKey = await uploadFile('voice', input.voiceUri, AUDIO_MIME[ext] ?? 'audio/m4a', 'm4a', token);
-  }
-
-  // 2) Create the order from the keys — a tiny JSON body that cannot trip the
-  //    413 limit no matter how many photos were attached.
+  // A free-text task request: the server attaches the generic service. A tiny
+  // JSON body — no file uploads, so nothing to fail mid-flight.
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/api/mobile/orders`, {
@@ -202,13 +187,9 @@ export async function createOrder(input: CreateOrderInput) {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({
-        serviceId: input.serviceId,
         addressId: input.addressId,
-        goodsValue: input.goodsValue,
-        customerOffer: input.offer,
         description: input.description,
-        photoKeys,
-        voiceKey,
+        customerOffer: input.offer,
       }),
     });
   } catch {
