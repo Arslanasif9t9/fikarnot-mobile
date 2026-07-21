@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 import { API_BASE } from '@/lib/api';
 import { useAuth } from '@/stores/auth';
+import { useSettings } from '@/stores/settings';
 
 // Registers the phone for order-status push notifications.
 //
@@ -32,11 +33,14 @@ Notifications.setNotificationHandler({
 async function postToken(token: string | null): Promise<void> {
   const auth = useAuth.getState().token;
   if (!auth) return;
+  // Send the current app language too, so order pushes arrive in the language
+  // the customer actually picked (ur | en), not whatever was set at signup.
+  const language = useSettings.getState().language;
   try {
     await fetch(`${API_BASE}/api/mobile/push/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth}` },
-      body: JSON.stringify({ token }),
+      body: JSON.stringify({ token, language }),
     });
   } catch {
     /* offline — the next app open will try again */

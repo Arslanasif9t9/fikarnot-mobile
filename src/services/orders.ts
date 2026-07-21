@@ -121,6 +121,8 @@ const IMAGE_MIME: Record<string, string> = {
  * — both surfaced only as "something went wrong". One small request per file
  * clears the size limit and is far more likely to survive a shaky connection.
  */
+const UPLOAD_ATTEMPTS = 3;
+
 async function uploadFile(
   kind: 'photo' | 'voice',
   uri: string,
@@ -128,20 +130,34 @@ async function uploadFile(
   fallbackExt: string,
   token: string | null | undefined,
 ): Promise<string> {
-  const form = new FormData();
-  form.append('kind', kind);
-  await appendFile(form, 'file', uri, mime, fallbackExt);
-
-  let res: Response;
-  try {
-    res = await fetch(`${API_BASE}/api/mobile/uploads`, {
+  // A fresh FormData per attempt: a RN FormData can't be safely re-sent once a
+  // fetch has started consuming it.
+  const attempt = async () => {
+    const form = new FormData();
+    form.append('kind', kind);
+    await appendFile(form, 'file', uri, mime, fallbackExt);
+    return fetch(`${API_BASE}/api/mobile/uploads`, {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: form,
     });
-  } catch {
-    throw new ApiError(0, 'network', 'Upload failed');
+  };
+
+  // Uploads on weak Narowal mobile data drop mid-flight — that surfaced as a
+  // bare "no internet". Retry a couple of times with a short backoff first,
+  // which turns most of those transient drops into a success.
+  let res: Response | null = null;
+  for (let i = 0; i < UPLOAD_ATTEMPTS; i++) {
+    try {
+      res = await attempt();
+      break;
+    } catch {
+      if (i < UPLOAD_ATTEMPTS - 1) {
+        await new Promise((r) => setTimeout(r, 900 * (i + 1)));
+      }
+    }
   }
+  if (!res) throw new ApiError(0, 'network', 'Upload failed');
   if (res.status === 401) void useAuth.getState().logout();
 
   const data = (await res.json().catch(() => ({}))) as {

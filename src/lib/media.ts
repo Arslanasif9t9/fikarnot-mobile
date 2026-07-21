@@ -10,11 +10,13 @@ import * as ImagePicker from 'expo-image-picker';
  * refuses a request body over ~4.5MB before our code runs at all — which the
  * app could only report as "something went wrong".
  *
- * 1600px on the long edge is plenty for an operator judging a broken tap or a
- * prescription, and lands well under 500KB.
+ * 1280px on the long edge is plenty for an operator judging a broken tap or a
+ * prescription, and at quality 0.5 lands around 150-350KB — small enough that
+ * the upload finishes fast and rarely drops on weak mobile data (the "no
+ * internet" failures were slow multi-megabyte uploads timing out).
  */
-const MAX_EDGE = 1600;
-const JPEG_QUALITY = 0.7;
+const MAX_EDGE = 1280;
+const JPEG_QUALITY = 0.5;
 
 async function shrink(uri: string): Promise<string> {
   try {
