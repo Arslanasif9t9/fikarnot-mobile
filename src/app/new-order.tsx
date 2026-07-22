@@ -44,6 +44,9 @@ export default function NewRequestScreen() {
   const [promo, setPromo] = useState('');
   const [promoLoading, setPromoLoading] = useState(false);
   const [promoMsg, setPromoMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [forSomeone, setForSomeone] = useState(false);
+  const [benName, setBenName] = useState('');
+  const [benPhone, setBenPhone] = useState('');
 
   const applyPromo = async () => {
     const code = promo.trim();
@@ -80,6 +83,8 @@ export default function NewRequestScreen() {
         addressId: selectedAddressId,
         description: description.trim(),
         offer: offer ? parseInt(offer, 10) : undefined,
+        beneficiaryName: forSomeone && benName.trim() ? benName.trim() : undefined,
+        beneficiaryPhone: forSomeone && benPhone.trim() ? benPhone.trim() : undefined,
       });
       setPlaced({ orderId: res.orderId, orderNo: res.orderNo });
     } catch (e) {
@@ -204,6 +209,44 @@ export default function NewRequestScreen() {
               />
             </View>
           )}
+
+          {/* For someone else? (Walidain Care) */}
+          <View style={{ height: space.section }} />
+          <Card onPress={() => setForSomeone((v) => !v)}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <Ionicons
+                name={forSomeone ? 'checkbox' : 'square-outline'}
+                size={24}
+                color={forSomeone ? colors.primary : colors.textSecondary}
+              />
+              <View style={{ flex: 1 }}>
+                <AppText variant="subtitle">{t('newOrder.forSomeoneTitle')}</AppText>
+                <AppText variant="caption" tone="secondary">
+                  {t('newOrder.forSomeoneHint')}
+                </AppText>
+              </View>
+            </View>
+          </Card>
+          {forSomeone ? (
+            <>
+              <View style={{ height: space.md }} />
+              <Input
+                label={t('newOrder.beneficiaryName')}
+                value={benName}
+                onChangeText={setBenName}
+                placeholder={t('newOrder.beneficiaryNamePlaceholder')}
+              />
+              <View style={{ height: space.md }} />
+              <Input
+                ltr
+                label={t('newOrder.beneficiaryPhone')}
+                value={benPhone}
+                onChangeText={(v) => setBenPhone(v.replace(/[^0-9]/g, '').slice(0, 11))}
+                keyboardType="number-pad"
+                placeholder="03XXXXXXXXX"
+              />
+            </>
+          ) : null}
 
           {/* Your rate (optional) */}
           <View style={{ height: space.section }} />

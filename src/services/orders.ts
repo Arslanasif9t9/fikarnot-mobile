@@ -27,6 +27,8 @@ export type OrderDetail = {
   urgencyKey: string;
   needsApproval: boolean;
   description: string | null;
+  beneficiaryName: string | null;
+  beneficiaryPhone: string | null;
   createdAt: string;
   scheduledAt: string | null;
   service: { id: number; nameEn: string; nameUr: string; categoryId: number };
@@ -77,6 +79,9 @@ export type CreateOrderInput = {
   /** What the customer offers to pay (Rs), if anything — the admin sets the
    *  real price and the customer approves it. */
   offer?: number;
+  /** "Walidain Care": if the task is for someone else, who is at the door. */
+  beneficiaryName?: string;
+  beneficiaryPhone?: string;
 };
 
 /** RN FormData file part — {uri, name, type} is the native contract. */
@@ -190,6 +195,8 @@ export async function createOrder(input: CreateOrderInput) {
         addressId: input.addressId,
         description: input.description,
         customerOffer: input.offer,
+        beneficiaryName: input.beneficiaryName,
+        beneficiaryPhone: input.beneficiaryPhone,
       }),
     });
   } catch {

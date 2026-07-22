@@ -148,6 +148,18 @@ function OrderBody({ order, isUrdu }: { order: OrderDetail; isUrdu: boolean }) {
             </View>
           </>
         ) : null}
+        {order.beneficiaryName ? (
+          <>
+            <View style={{ height: space.md }} />
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
+              <Ionicons name="person-outline" size={16} color={colors.textSecondary} />
+              <AppText variant="caption" tone="secondary" style={{ flex: 1 }}>
+                {t('orders.forBeneficiary', { name: order.beneficiaryName })}
+                {order.beneficiaryPhone ? ` · ${order.beneficiaryPhone}` : ''}
+              </AppText>
+            </View>
+          </>
+        ) : null}
       </Card>
 
       {/* Share status to family on WhatsApp — where people here keep in touch. */}
