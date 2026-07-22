@@ -94,6 +94,9 @@
     "rateSubmit": "Submit rating",
     "ratePlaceholder": "Anything to add? (optional)",
     "rated": "Thanks for your feedback",
+    "doneShareTitle": "Happy with the work?",
+    "doneShareBody": "Invite a friend — you both get a discount on your next task.",
+    "doneShare": "Tell a friend",
     "status": {
       "submitted": "New",
       "confirmed": "Confirmed",

@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Linking, Platform, Pressable, View } from 'react-native';
 
 import { VoicePlayer } from '@/components/VoicePlayer';
-import { shareText } from '@/lib/share';
+import { APP_SHARE_URL, shareText } from '@/lib/share';
+import { useMe } from '@/services/auth';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -70,6 +71,7 @@ function OrderBody({ order, isUrdu }: { order: OrderDetail; isUrdu: boolean }) {
   const cancel = useCancelOrder();
   const approval = useRespondApproval(order.id);
   const rating = useSubmitRating(order.id);
+  const me = useMe();
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState('');
 
@@ -98,6 +100,19 @@ function OrderBody({ order, isUrdu }: { order: OrderDetail; isUrdu: boolean }) {
       }),
     );
   };
+
+  // "Tell a friend" once the job is done — shares the referral message (with
+  // the user's code + reward) when we have it, else a plain invite.
+  const tellFriend = () => {
+    const code = me.data?.user.referralCode;
+    const reward = me.data?.user.referralReward ?? 100;
+    void shareText(
+      code
+        ? t('referral.shareMessage', { code, amount: reward, url: APP_SHARE_URL })
+        : t('share.inviteMessage', { url: APP_SHARE_URL }),
+    );
+  };
+  const isDone = ['completed', 'delivered', 'paid', 'closed'].includes(order.status);
 
   const grandTotal =
     (order.pricing?.serviceFeeTotal ?? 0) + (order.pricing?.finalActualCost ?? 0);
@@ -343,6 +358,24 @@ function OrderBody({ order, isUrdu }: { order: OrderDetail; isUrdu: boolean }) {
             onPress={() => rating.mutate({ stars, comment: comment.trim() || undefined })}
             disabled={stars === 0}
             loading={rating.isPending}
+          />
+        </Card>
+      ) : null}
+
+      {/* tell a friend — once the job is done */}
+      {isDone ? (
+        <Card variant="trust">
+          <AppText variant="subtitle">{t('orders.doneShareTitle')}</AppText>
+          <View style={{ height: space.sm }} />
+          <AppText variant="caption" tone="secondary">
+            {t('orders.doneShareBody')}
+          </AppText>
+          <View style={{ height: space.md }} />
+          <Button
+            variant="secondary"
+            icon={<Ionicons name="logo-whatsapp" size={20} color={colors.primary} />}
+            label={t('orders.doneShare')}
+            onPress={tellFriend}
           />
         </Card>
       ) : null}

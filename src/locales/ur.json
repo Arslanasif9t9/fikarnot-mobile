@@ -94,6 +94,9 @@
     "rateSubmit": "رائے بھیجیں",
     "ratePlaceholder": "کوئی بات کہنی ہو تو یہاں لکھیں (اختیاری)",
     "rated": "آپ کی رائے کا شکریہ",
+    "doneShareTitle": "کام پسند آیا؟",
+    "doneShareBody": "دوست کو بلائیں — اگلے کام پر دونوں کو چھوٹ ملے گی۔",
+    "doneShare": "دوست کو بتائیں",
     "status": {
       "submitted": "نیا",
       "confirmed": "تصدیق شدہ",
