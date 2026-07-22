@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { BrandMark } from '@/components/BrandMark';
+import { InviteCard } from '@/components/InviteCard';
 import { PromoStrip } from '@/components/PromoStrip';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -196,6 +197,15 @@ export default function HomeScreen() {
         <>
           <View style={{ height: space.section }} />
           <PromoStrip banners={banners} />
+        </>
+      ) : null}
+
+      {/* Block 5 — invite a friend (referral). Renders only when signed in and
+          the code is known; a marketing nudge, not the primary action. */}
+      {token ? (
+        <>
+          <View style={{ height: space.section }} />
+          <InviteCard />
         </>
       ) : null}
 

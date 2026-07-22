@@ -1,5 +1,9 @@
 import { Linking, Platform, Share } from 'react-native';
 
+/** Public landing/marketing URL used in share + invite messages. Swap for the
+ *  Play Store link once the app is live there. */
+export const APP_SHARE_URL = 'https://fikarnot.vercel.app';
+
 /**
  * Shares text through the OS sheet, falling back to WhatsApp.
  *

@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+
 import { api } from '@/lib/api';
 import { useAuth, type AuthUser } from '@/stores/auth';
 
@@ -31,6 +33,8 @@ export async function verifyCode(input: {
   phone?: string;
   /** Signup step only — the new account's password. */
   password?: string;
+  /** Signup step only — an optional referral code the user entered. */
+  referralCode?: string;
   language?: 'ur' | 'en';
 }): Promise<VerifyResponse> {
   const res = await api<VerifyResponse>('/auth/verify', {
@@ -115,12 +119,31 @@ export function changePassword(currentPassword: string, newPassword: string) {
 
 export type MeResponse = {
   ok: true;
-  user: AuthUser & { preferredLanguage: string; roleKeys: string[] };
+  user: AuthUser & {
+    preferredLanguage: string;
+    roleKeys: string[];
+    /** Marketing: the user's referral code, available discount ("chhoot", PKR)
+     *  and the current referral reward amount. */
+    referralCode?: string | null;
+    availableCredit?: number;
+    referralReward?: number;
+  };
   unreadCount: number;
 };
 
 export function fetchMe() {
   return api<MeResponse>('/me');
+}
+
+/** Live profile incl. referral code + available discount. Cached like other
+ *  queries; only runs when signed in. */
+export function useMe() {
+  const token = useAuth((s) => s.token);
+  return useQuery({
+    queryKey: ['me'],
+    queryFn: fetchMe,
+    enabled: !!token,
+  });
 }
 
 export async function logout() {

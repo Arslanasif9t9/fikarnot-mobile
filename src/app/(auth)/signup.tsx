@@ -28,6 +28,7 @@ export default function SignupScreen() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -64,6 +65,7 @@ export default function SignupScreen() {
         name: trimmedName,
         phone: digits,
         password,
+        referralCode: referralCode.trim() || undefined,
         language: i18n.language === 'en' ? 'en' : 'ur',
       });
       if (res.token) {
@@ -130,6 +132,16 @@ export default function SignupScreen() {
         confirm={confirm}
         onChangeConfirm={setConfirm}
         error={passwordError}
+      />
+
+      <View style={{ height: space.lg }} />
+      <Input
+        ltr
+        label={t('referral.signupLabel')}
+        value={referralCode}
+        onChangeText={(v) => setReferralCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12))}
+        autoCapitalize="characters"
+        placeholder={t('referral.signupPlaceholder')}
       />
 
       {error ? (
