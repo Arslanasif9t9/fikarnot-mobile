@@ -150,6 +150,16 @@
     "offerLabel": "Your offer (Rs)",
     "offerPlaceholder": "e.g. 250",
     "priceNote": "No fixed charge — the admin sets the price and you approve it.",
+    "promoTitle": "Promo code",
+    "promoPlaceholder": "e.g. EID100",
+    "promoApply": "Apply",
+    "promoApplied": "Rs {{amount}} discount added!",
+    "promoErrors": {
+      "invalidPromo": "That code isn't valid",
+      "promoExpired": "This code has expired",
+      "promoExhausted": "This code has been fully used",
+      "promoAlreadyUsed": "You've already used this code"
+    },
     "shareWhatsapp": "Tell someone on WhatsApp",
     "shareMessage": "I just placed an order on FikarNot ({{orderNo}} — {{service}}). Get your home jobs done too — price first, no surprises: {{url}}",
     "whyPrice": "Why this price?",

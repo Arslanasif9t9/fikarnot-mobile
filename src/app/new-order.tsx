@@ -16,6 +16,7 @@ import { shareText } from '@/lib/share';
 import { useAddresses } from '@/services/addresses';
 import { useMe } from '@/services/auth';
 import { createOrder } from '@/services/orders';
+import { redeemPromo } from '@/services/promo';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { useAuth } from '@/stores/auth';
@@ -40,6 +41,27 @@ export default function NewRequestScreen() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [placed, setPlaced] = useState<{ orderId: string; orderNo: string } | null>(null);
+  const [promo, setPromo] = useState('');
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [promoMsg, setPromoMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const applyPromo = async () => {
+    const code = promo.trim();
+    if (!code) return;
+    setPromoLoading(true);
+    setPromoMsg(null);
+    try {
+      const res = await redeemPromo(code);
+      await me.refetch();
+      setPromo('');
+      setPromoMsg({ ok: true, text: t('newOrder.promoApplied', { amount: res.amount }) });
+    } catch (e) {
+      const key = e instanceof ApiError ? e.code : 'errorGeneric';
+      setPromoMsg({ ok: false, text: t(`newOrder.promoErrors.${key}`, t('newOrder.promoErrors.invalidPromo')) });
+    } finally {
+      setPromoLoading(false);
+    }
+  };
 
   const addresses = addressData?.addresses ?? [];
   // Default to the saved default address without an effect — the user can still
@@ -219,6 +241,45 @@ export default function NewRequestScreen() {
               {t('newOrder.priceNote')}
             </AppText>
           </View>
+
+          {/* Promo code */}
+          <View style={{ height: space.section }} />
+          <AppText variant="subtitle">{t('newOrder.promoTitle')}</AppText>
+          <View style={{ height: space.sm }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <View style={{ flex: 1 }}>
+              <Input
+                ltr
+                value={promo}
+                onChangeText={(v) => {
+                  setPromo(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 40));
+                  if (promoMsg) setPromoMsg(null);
+                }}
+                autoCapitalize="characters"
+                placeholder={t('newOrder.promoPlaceholder')}
+              />
+            </View>
+            <Button
+              variant="secondary"
+              size="small"
+              fullWidth={false}
+              label={t('newOrder.promoApply')}
+              onPress={() => void applyPromo()}
+              loading={promoLoading}
+            />
+          </View>
+          {promoMsg ? (
+            <>
+              <View style={{ height: space.sm }} />
+              <AppText
+                variant="caption"
+                weight="bold"
+                style={{ color: promoMsg.ok ? colors.primary : colors.danger }}
+              >
+                {promoMsg.text}
+              </AppText>
+            </>
+          ) : null}
 
           {availableCredit > 0 ? (
             <View

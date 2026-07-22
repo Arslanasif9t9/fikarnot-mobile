@@ -150,6 +150,16 @@
     "offerLabel": "آپ کی پیشکش (روپے)",
     "offerPlaceholder": "مثلاً 250",
     "priceNote": "کوئی مقررہ فیس نہیں — ایڈمن قیمت طے کرتا ہے اور آپ منظور کرتے ہیں۔",
+    "promoTitle": "پرومو کوڈ",
+    "promoPlaceholder": "مثلاً EID100",
+    "promoApply": "لگائیں",
+    "promoApplied": "{{amount}} روپے چھوٹ لگ گئی!",
+    "promoErrors": {
+      "invalidPromo": "یہ کوڈ درست نہیں",
+      "promoExpired": "اس کوڈ کی میعاد ختم ہو گئی",
+      "promoExhausted": "یہ کوڈ مکمل استعمال ہو چکا ہے",
+      "promoAlreadyUsed": "آپ یہ کوڈ پہلے استعمال کر چکے ہیں"
+    },
     "shareWhatsapp": "WhatsApp پر بتائیں",
     "shareMessage": "میں نے ابھی FikarNot پر آرڈر لگایا ({{orderNo}} — {{service}})۔ آپ بھی گھر کے کام کروائیں — پہلے قیمت، کوئی چھپا خرچ نہیں: {{url}}",
     "whyPrice": "یہ قیمت کیوں؟",
