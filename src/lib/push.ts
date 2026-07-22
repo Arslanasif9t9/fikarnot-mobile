@@ -84,12 +84,17 @@ export async function unregisterForPush(): Promise<void> {
   await postToken(null);
 }
 
-/** Subscribe to taps on a notification → returns an unsubscribe fn.
- *  `onOrder` fires with the orderId carried in the notification payload. */
-export function addNotificationTapListener(onOrder: (orderId: string) => void) {
+/** Subscribe to taps on a notification → returns an unsubscribe fn. The handler
+ *  gets the orderId (order pushes) or the link (marketing broadcasts) carried
+ *  in the payload. */
+export function addNotificationTapListener(
+  handler: (data: { orderId?: string; link?: string }) => void,
+) {
   const sub = Notifications.addNotificationResponseReceivedListener((response) => {
-    const orderId = response.notification.request.content.data?.orderId;
-    if (typeof orderId === 'string' && orderId) onOrder(orderId);
+    const data = response.notification.request.content.data ?? {};
+    const orderId = typeof data.orderId === 'string' ? data.orderId : undefined;
+    const link = typeof data.link === 'string' ? data.link : undefined;
+    if (orderId || link) handler({ orderId, link });
   });
   return () => sub.remove();
 }

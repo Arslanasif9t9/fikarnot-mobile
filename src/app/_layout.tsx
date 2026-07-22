@@ -119,11 +119,16 @@ function ThemedApp() {
     if (token) void registerForPush();
   }, [token]);
 
-  // Tapping a push opens the order it refers to.
+  // Tapping a push opens the order it refers to, or the in-app link a
+  // marketing broadcast carries.
   useEffect(() => {
-    return addNotificationTapListener((orderId) =>
-      router.push({ pathname: '/order/[id]', params: { id: orderId } }),
-    );
+    return addNotificationTapListener(({ orderId, link }) => {
+      if (orderId) {
+        router.push({ pathname: '/order/[id]', params: { id: orderId } });
+      } else if (link && link.startsWith('/')) {
+        router.push(link as never);
+      }
+    });
   }, [router]);
 
   // Cold start with a stored token → load the profile. A dead token gets
