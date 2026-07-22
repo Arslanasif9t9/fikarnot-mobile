@@ -8,6 +8,7 @@ import { InviteCard } from '@/components/InviteCard';
 import { LoyaltyStrip } from '@/components/LoyaltyStrip';
 import { PromoStrip } from '@/components/PromoStrip';
 import { TrustStrip } from '@/components/TrustStrip';
+import { WelcomeOfferCard } from '@/components/WelcomeOfferCard';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -107,6 +108,10 @@ export default function HomeScreen() {
       </View>
 
       <View style={{ height: space.xl }} />
+
+      {/* Discount hero — the first thing a customer with credit sees. Renders
+          nothing when they have no discount, so it never adds clutter. */}
+      {token ? <WelcomeOfferCard /> : null}
 
       {/* Block 2 — hero slot: skeleton while orders load (avoids the trust-strip
           → active-order flash), then active order OR trust strip. */}

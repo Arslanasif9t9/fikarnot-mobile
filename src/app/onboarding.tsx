@@ -17,7 +17,7 @@ type Slide = { icon: keyof typeof Ionicons.glyphMap; key: string };
 
 const SLIDES: Slide[] = [
   { icon: 'pricetag', key: 'price' },
-  { icon: 'mic', key: 'voice' },
+  { icon: 'gift', key: 'offer' },
   { icon: 'shield-checkmark', key: 'trust' },
 ];
 

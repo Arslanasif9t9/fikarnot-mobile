@@ -34,6 +34,10 @@
       "title": "Just say it",
       "body": "Can't type it out? Record a voice note or add a photo. We'll understand what you need."
     },
+    "offer": {
+      "title": "Your first task, Rs 100 off",
+      "body": "New customers get Rs 100 off the service fee. Just type what you need and send — we handle the rest."
+    },
     "trust": {
       "title": "A trusted person, at your door",
       "body": "Every worker is vetted. Track your order live and call them any time — from request to done."
@@ -59,6 +63,8 @@
     "tagline": "Your tasks, our worry",
     "whatDoYouNeed": "What do you need done today?",
     "requestSubtitle": "Type it, name your price — we'll handle it",
+    "creditOfferTitle": "You have Rs {{amount}} off!",
+    "creditOfferBody": "Your next task's service fee is Rs {{amount}} cheaper — book it now",
     "activeOrder": "Active order",
     "categories": "Services",
     "popular": "Popular services",
@@ -238,6 +244,7 @@
     "signupTitle": "Complete your details",
     "signupHint": "Name and mobile number — so we can reach you",
     "namePlaceholder": "Full name",
+    "signupReward": "🎁 Get Rs 100 off your first task",
     "phonePlaceholder": "Mobile number (03xxxxxxxxx)",
     "devCodeHint": "Test code",
     "verifying": "Verifying…",

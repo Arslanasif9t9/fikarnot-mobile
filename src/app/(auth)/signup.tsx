@@ -5,13 +5,16 @@ import { View } from 'react-native';
 
 import { AuthShell } from '@/components/auth/AuthShell';
 import { MIN_PASSWORD_LENGTH, PasswordFields } from '@/components/auth/PasswordFields';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ApiError } from '@/lib/api';
 import i18n from '@/lib/i18n';
 import { verifyCode } from '@/services/auth';
-import { space } from '@/theme/tokens';
+import { radius, space } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
 
 const PHONE_RE = /^03[0-9]{9}$/;
 
@@ -22,6 +25,7 @@ const PHONE_RE = /^03[0-9]{9}$/;
  */
 export default function SignupScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ email: string; code: string }>();
   const [name, setName] = useState('');
@@ -97,6 +101,23 @@ export default function SignupScreen() {
         <Button label={t('auth.createAccount')} onPress={() => void submit()} loading={loading} />
       }
     >
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: space.sm,
+          backgroundColor: colors.primarySoft,
+          borderRadius: radius.md,
+          paddingVertical: space.sm,
+          paddingHorizontal: space.md,
+          marginBottom: space.lg,
+        }}
+      >
+        <Ionicons name="gift" size={18} color={colors.primary} />
+        <AppText variant="caption" weight="bold" style={{ flex: 1, color: colors.primary }}>
+          {t('auth.signupReward')}
+        </AppText>
+      </View>
       <Input
         label={t('auth.namePlaceholder')}
         value={name}
