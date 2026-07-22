@@ -44,3 +44,6 @@ example
 
 # Verification screenshots — regenerate with scratchpad/sweep.js
 scratchpad/shots/
+
+# git worktrees for background jobs
+.claude/worktrees/
