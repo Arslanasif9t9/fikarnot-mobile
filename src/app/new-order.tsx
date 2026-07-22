@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { ApiError } from '@/lib/api';
-import { shareText } from '@/lib/share';
+import { APP_SHARE_URL, shareText } from '@/lib/share';
 import { useAddresses } from '@/services/addresses';
 import { useMe } from '@/services/auth';
 import { createOrder } from '@/services/orders';
@@ -100,7 +100,7 @@ export default function NewRequestScreen() {
     const shareMessage = t('newOrder.shareMessage', {
       orderNo: placed.orderNo,
       service: description.trim(),
-      url: 'https://fikarnot.vercel.app',
+      url: APP_SHARE_URL,
     });
     return (
       <Screen scroll={false}>
