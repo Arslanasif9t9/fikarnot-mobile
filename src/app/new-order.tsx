@@ -14,6 +14,7 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { ApiError } from '@/lib/api';
 import { shareText } from '@/lib/share';
 import { useAddresses } from '@/services/addresses';
+import { useMe } from '@/services/auth';
 import { createOrder } from '@/services/orders';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -30,6 +31,8 @@ export default function NewRequestScreen() {
   const router = useRouter();
   const token = useAuth((s) => s.token);
   const { data: addressData } = useAddresses();
+  const me = useMe();
+  const availableCredit = me.data?.user.availableCredit ?? 0;
 
   const [description, setDescription] = useState('');
   const [offer, setOffer] = useState('');
@@ -216,6 +219,26 @@ export default function NewRequestScreen() {
               {t('newOrder.priceNote')}
             </AppText>
           </View>
+
+          {availableCredit > 0 ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                marginTop: space.md,
+                backgroundColor: colors.primarySoft,
+                borderRadius: radius.md,
+                paddingVertical: space.sm,
+                paddingHorizontal: space.md,
+              }}
+            >
+              <Ionicons name="gift" size={16} color={colors.primary} />
+              <AppText variant="caption" weight="bold" style={{ flex: 1, color: colors.primary }}>
+                {t('referral.creditLine', { amount: availableCredit })}
+              </AppText>
+            </View>
+          ) : null}
 
           {error ? (
             <>
