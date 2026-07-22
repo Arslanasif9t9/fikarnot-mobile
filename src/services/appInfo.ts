@@ -16,6 +16,8 @@ export type AppInfoResponse = {
   /** null when the owner has switched the credit off in the admin panel. */
   developer: DeveloperCredit | null;
   service: { hoursStart: string; hoursEnd: string; maintenanceMode: boolean };
+  /** Social proof: number of finished tasks (raw; the app rounds it down). */
+  completedCount?: number;
 };
 
 export function useAppInfo() {

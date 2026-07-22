@@ -308,5 +308,10 @@
     "shareMessage": "Assalam-o-Alaikum! I use FikarNot in Narowal — repairs, shopping and errands, price first, no surprises. Sign up with my code {{code}} and we BOTH get Rs {{amount}} off. Download: {{url}}",
     "signupLabel": "Referral code (optional)",
     "signupPlaceholder": "e.g. FNABC234"
+  },
+  "trust": {
+    "completed": "{{count}}+ tasks done in Narowal",
+    "verified": "Verified FikarNot staff at your door",
+    "receipts": "A receipt for every rupee spent"
   }
 }

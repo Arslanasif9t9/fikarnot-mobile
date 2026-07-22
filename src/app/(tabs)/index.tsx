@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native';
 import { BrandMark } from '@/components/BrandMark';
 import { InviteCard } from '@/components/InviteCard';
 import { PromoStrip } from '@/components/PromoStrip';
+import { TrustStrip } from '@/components/TrustStrip';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -187,6 +188,10 @@ export default function HomeScreen() {
           {tip}
         </AppText>
       </View>
+
+      {/* Trust proof — verified staff, receipts, tasks done in Narowal. */}
+      <View style={{ height: space.section }} />
+      <TrustStrip />
 
       <View style={{ height: space.section }} />
 
