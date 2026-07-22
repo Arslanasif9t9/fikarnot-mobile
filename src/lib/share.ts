@@ -1,10 +1,11 @@
 import { Linking, Platform, Share } from 'react-native';
 
 /** Public landing page used in share + invite messages — value prop + a direct
- *  APK download. The old fikarnot.vercel.app host sits behind Vercel SSO (a
- *  login wall), so links there were dead; -six is the public host. Swap for the
- *  Play Store link once the app is live there. */
-export const APP_SHARE_URL = 'https://fikarnot-six.vercel.app/ur/download';
+ *  APK download. NOTE: fikarnot.vercel.app currently serves an OLD deployment
+ *  (no /download), so we use fikarnot-six.vercel.app which has the latest. Once
+ *  the owner repoints fikarnot.vercel.app to the latest deployment in Vercel,
+ *  swap this host (and PRODUCTION_API_URL in api.ts) to fikarnot.vercel.app. */
+export const APP_SHARE_URL = 'https://fikarnot-six.vercel.app/en/download';
 
 /**
  * Shares text through the OS sheet, falling back to WhatsApp.
