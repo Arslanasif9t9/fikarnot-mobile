@@ -127,6 +127,10 @@ export type MeResponse = {
     referralCode?: string | null;
     availableCredit?: number;
     referralReward?: number;
+    /** Loyalty stamp: completed orders, cadence, and reward amount. */
+    completedCount?: number;
+    loyaltyEveryN?: number;
+    loyaltyReward?: number;
   };
   unreadCount: number;
 };

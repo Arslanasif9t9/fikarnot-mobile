@@ -326,5 +326,10 @@
     "completed": "{{count}}+ tasks done in Narowal",
     "verified": "Verified FikarNot staff at your door",
     "receipts": "A receipt for every rupee spent"
+  },
+  "loyalty": {
+    "title": "Loyalty reward",
+    "line_one": "1 more task, then Rs {{reward}} off",
+    "line_other": "{{count}} more tasks, then Rs {{reward}} off"
   }
 }

@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { BrandMark } from '@/components/BrandMark';
 import { InviteCard } from '@/components/InviteCard';
+import { LoyaltyStrip } from '@/components/LoyaltyStrip';
 import { PromoStrip } from '@/components/PromoStrip';
 import { TrustStrip } from '@/components/TrustStrip';
 import { AppText } from '@/components/ui/AppText';
@@ -210,6 +211,8 @@ export default function HomeScreen() {
       {token ? (
         <>
           <View style={{ height: space.section }} />
+          <LoyaltyStrip />
+          <View style={{ height: space.md }} />
           <InviteCard />
         </>
       ) : null}
